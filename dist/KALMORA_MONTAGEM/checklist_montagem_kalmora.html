@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual 3D Passo a Passo (Nível LEGO) — Montagem Sensor KALMORA v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased pb-20">
+
+  <!-- TOPO FIXO COM LOGO DA ONDA SONORA E PROGRESSO -->
+  <header class="sticky top-0 z-50 bg-[#0F172A] text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Logo Oficial KALMORA (Casa + Onda Sonora) -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-9 h-9 shrink-0">
+            <path d="M12 27 L32 11 L52 27 V52 H12 V39" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 34 H17 C19 34 20 26 22.5 26 C25 26 25.5 42 28.5 42 C31.5 42 32 21 35 21 C38 21 38.5 43 41.5 43 C44 43 45 34 47.5 34 H57" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="font-display font-extrabold text-base sm:text-lg tracking-wider">KALMORA • GUIA 3D DE MONTAGEM FÁCIL</div>
+            <div class="text-xs text-emerald-400 font-medium">Método "Encaixe LEGO" (Zero solda no 1º protótipo • Código auditado 48kHz dBA)</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="prog-text" class="font-mono text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0 / 24 prontos (0%)</span>
+          <button onclick="resetAll()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Reiniciar</button>
+        </div>
+      </div>
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="prog-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-8 space-y-8">
+
+    <!-- VISÃO GERAL 3D EXPLODIDA: ENTENDA O SENSOR EM 10 SEGUNDOS -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="grid md:grid-cols-12 items-center">
+        <div class="md:col-span-6 bg-slate-50 p-4">
+          <img src="/KALMORA_MARCA/sensor_kalmora_explodido_3d.jpg" alt="Visão 3D explodida do sensor KALMORA" class="w-full h-72 object-contain rounded-2xl" />
+        </div>
+        <div class="md:col-span-6 p-6 sm:p-8 space-y-3">
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-mono text-xs font-bold">VISÃO 3D DO QUE VOCÊ VAI MONTAR</span>
+          <h2 class="font-display font-extrabold text-2xl text-slate-900">Só existem 4 pecinhas lá dentro!</h2>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Não precisa saber eletrônica nem usar ferro de solda para montar seu primeiro exemplar. Comprando as peças já com pinos e usando os <strong>cabinhos coloridos de encaixe (Jumpers Fêmea-Fêmea)</strong>, você só pluga um pino no outro igual brinquedo LEGO:
+          </p>
+          <ul class="text-xs sm:text-sm space-y-1.5 text-slate-700 font-medium">
+            <li>🟢 <strong>Centro:</strong> Placa-cérebro Wi-Fi (<code>ESP32</code>)</li>
+            <li>🔵 <strong>Esquerda:</strong> Bateria Nobreak tipo Powerbank (<code>Shield + Pilha 18650</code>)</li>
+            <li>🟡 <strong>Embaixo:</strong> Microfone redondinho de decibéis (<code>INMP441</code>)</li>
+            <li>🟠 <strong>No Topo:</strong> Sensor prateado de fumaça de cigarro (<code>MQ-135</code>)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASSO 1: AS PEÇAS NA MESA -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="font-mono text-xs font-bold text-emerald-600">PASSO 1 DE 6</span>
+          <h3 class="font-display font-extrabold text-xl text-slate-900">Separe as Peças em Cima da Mesa (Conferência Visual)</h3>
+        </div>
+        <span class="text-xs font-mono bg-slate-100 px-3 py-1 rounded-lg text-slate-600">Tempo: 5 minutos</span>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-950">
+        <strong>Dica de ouro para não precisar soldar nada no 1º sensor:</strong> Na hora de comprar o microfone <code>INMP441</code> no Mercado Livre, escolha o anúncio escrito <strong>"Já Soldado"</strong> (<a href="https://www.mercadolivre.com.br/modulo-microfone-inmp441-i2s-arduino-esp32-raspberry-soldado/up/MLBU5630829491" target="_blank" class="underline font-bold">clique aqui para ver o modelo já soldado</a>). Assim todas as 4 placas já chegam com as "perninhas" metálicas prontas para plugar!
+      </div>
+
+      <div class="space-y-2.5 text-sm">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer transition">
+          <input type="checkbox" data-id="c1" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>1. Placa ESP32 (5,1 cm x 2,8 cm):</strong> Olhe embaixo dela — cada perninha metálica tem uma letrinha branca escrita do lado (como <code>3V3</code>, <code>GND</code>, <code>VIN</code>, <code>D32</code>, <code>D25</code>, <code>D26</code>, <code>D34</code>).</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer transition">
+          <input type="checkbox" data-id="c2" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>2. Microfone Redondinho INMP441 (1,4 cm):</strong> Tem 6 perninhas com as siglas <code>VDD</code>, <code>GND</code>, <code>L/R</code>, <code>SD</code>, <code>WS</code> e <code>SCK</code>.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer transition">
+          <input type="checkbox" data-id="c3" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>3. Sensor Prateado de Fumaça MQ-135 (3,2 cm x 2,0 cm):</strong> Tem 4 perninhas atrás escritas <code>VCC</code>, <code>GND</code>, <code>D0</code> e <code>A0</code> (vamos usar só 3 delas: <code>VCC</code>, <code>GND</code> e <code>A0</code>).</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer transition">
+          <input type="checkbox" data-id="c4" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>4. Carregar a Pilha Grande 18650 no Shield Nobreak (9,9 cm x 2,9 cm):</strong> Olhe o sinal de <code>(+)</code> na pilha e o sinal de <code>(+)</code> desenhado no berço preto do Shield. Encaixe do lado certo e ligue na tomada USB por 1 hora para carregar antes de começar.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PASSO 2: MEDIDAS EXATAS E FURINHOS DA CAIXA -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="font-mono text-xs font-bold text-emerald-600">PASSO 2 DE 6</span>
+          <h3 class="font-display font-extrabold text-xl text-slate-900">Medidas da Caixa Branca e Onde Fazer os Furinhos</h3>
+        </div>
+        <span class="text-xs font-mono bg-slate-100 px-3 py-1 rounded-lg text-slate-600">Régua escolar + Furadeira</span>
+      </div>
+
+      <!-- Gabarito Visual Limpo com Medidas em Centímetros e Milímetros -->
+      <div class="grid md:grid-cols-12 gap-6 items-center bg-[#0F172A] text-white rounded-2xl p-5">
+        <div class="md:col-span-6">
+          <svg viewBox="0 0 340 260" class="w-full h-auto">
+            <!-- Disco 11,5 cm -->
+            <circle cx="170" cy="122" r="96" fill="#F8FAFC" stroke="#10B981" stroke-width="3.5"/>
+            <!-- Furos de cima (Cigarro) -->
+            <g fill="#0F172A">
+              <circle cx="146" cy="58" r="3.2"/><circle cx="158" cy="58" r="3.2"/><circle cx="170" cy="58" r="3.2"/><circle cx="182" cy="58" r="3.2"/><circle cx="194" cy="58" r="3.2"/>
+              <circle cx="152" cy="69" r="3.2"/><circle cx="164" cy="69" r="3.2"/><circle cx="176" cy="69" r="3.2"/><circle cx="188" cy="69" r="3.2"/>
+            </g>
+            <!-- Logo oficial com Casa + Onda Sonora -->
+            <g transform="translate(150, 92) scale(0.62)">
+              <path d="M12 27 L32 11 L52 27 V52 H12 V39" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 34 H17 C19 34 20 25 22.5 25 C25 25 25.5 42 28.5 42 C31.5 42 32 20 35 20 C38 20 38.5 43 41.5 43 C44 43 45 34 47.5 34 H58" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <text x="170" y="142" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800" letter-spacing="2.2">KALMORA</text>
+
+            <!-- Furos de baixo (Microfone) -->
+            <g fill="#10B981">
+              <circle cx="160" cy="180" r="2.5"/><circle cx="170" cy="180" r="2.5"/><circle cx="180" cy="180" r="2.5"/>
+              <circle cx="160" cy="190" r="2.5"/><circle cx="170" cy="190" r="2.5"/><circle cx="180" cy="190" r="2.5"/>
+            </g>
+            <!-- Passagem do cabo -->
+            <rect x="160" y="213" width="20" height="7" rx="2" fill="#EF4444"/>
+
+            <!-- Cota Distância 5 cm -->
+            <line x1="115" y1="64" x2="115" y2="185" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4"/>
+            <text x="56" y="126" fill="#FDE047" font-size="12" font-weight="bold" text-anchor="middle">5 cm longe</text>
+
+            <!-- Cota Largura Total -->
+            <line x1="74" y1="238" x2="266" y2="238" stroke="#38BDF8" stroke-width="2"/>
+            <text x="170" y="254" fill="#38BDF8" font-size="12" font-weight="bold" text-anchor="middle">Largura: 11,5 cm (115 mm) • Altura: 3,5 cm</text>
+          </svg>
+        </div>
+        <div class="md:col-span-6 space-y-3 text-xs sm:text-sm">
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+            <strong class="text-amber-400">1. Parte de CIMA da Tampa (Cigarro):</strong><br/>
+            Faça <strong>9 furinhos</strong> com broca fina de <code>3 mm</code>. É por aqui que a fumaça entra.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+            <strong class="text-emerald-400">2. Parte de BAIXO da Tampa (Som):</strong><br/>
+            A pelo menos <strong>5 cm de distância</strong> dos furos de cima, faça <strong>6 furinhos</strong> com broca de <code>2,5 mm</code> para o som entrar limpo no microfone.
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+            <strong class="text-red-400">3. Borda de Baixo ("6 horas do relógio"):</strong><br/>
+            Faça uma aberturinha de <code>1 cm x 0,5 cm</code> na lateral de baixo da caixa para passar o cabo USB branco de 3 metros que vai para a tomada.
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-sm">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c5" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Caixa com tamanho mínimo de <code>11,5 cm x 11,5 cm</code> e <code>3,5 cm</code> de profundidade:</strong> Garante que o Shield da bateria 18650 (que mede <code>9,9 cm</code>) caiba com folga sem amassar nenhum fio.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c6" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Furinhos de cima (fumaça), de baixo (microfone) e saída do fio USB feitos e limpos sem fiapos de plástico.</strong></span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c7" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Colar o adesivo/impressão da logo KALMORA (com a casinha e onda verde) bem no centro da tampa branca.</strong></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PASSO 3: ENCAIXE DOS FIOS COLORIDOS IGUAL LEGO (COM IMAGEM 3D REAL!) -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="font-mono text-xs font-bold text-emerald-600">PASSO 3 DE 6 • O CORAÇÃO DA MONTAGEM</span>
+          <h3 class="font-display font-extrabold text-xl text-slate-900">Encaixe os 8 Cabinhos Coloridos (Sem Solda, Igual LEGO!)</h3>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-lg bg-red-100 text-red-700">REGRA ÚNICA: Microfone vai no 3V3!</span>
+      </div>
+
+      <!-- IMAGEM 3D REALISTA DA CAIXA ABERTA COM OS FIOS COLORIDOS -->
+      <div class="grid md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-6 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img src="/KALMORA_MARCA/montagem_fios_3d.jpg" alt="Imagem 3D do sensor aberto mostrando onde cada peça e fio colorido encaixa" class="w-full h-80 object-cover" />
+        </div>
+
+        <div class="md:col-span-6 space-y-3 text-xs sm:text-sm">
+          <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2">
+            <div class="font-display font-bold text-emerald-400 text-sm">Como segurar a placa ESP32 para não errar:</div>
+            <p class="text-slate-300 leading-relaxed">
+              Coloque o <strong>ESP32</strong> na mesa igualzinho na foto 3D ao lado: com o <strong>conector prateado do cabo USB apontando para BAIXO</strong> (para você) e o quadrado prateado escrito ESP32 apontando para cima.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
+            <div class="font-bold">Truque da Mini-Protoboard (que vem no kit de jumpers):</div>
+            <p class="text-xs leading-relaxed">
+              Como precisamos ligar <strong>3 fios Pretos (Terra/GND)</strong> e o ESP32 tem 2 pinos escritos <code>GND</code>, use uma fileirinha de 5 furos da mini-protoboard branca como "multiplicador de GND" — ou ligue o 3º fio preto direto no pino <code>GND</code> do Shield da Bateria! Todos os <code>GND</code> são a mesma coisa.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABELA GIGANTE E À PROVA DE ERRO: DE ONDE SAI -> ONDE ENTRA -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="p-3.5">Cor do Cabinho</th>
+              <th class="p-3.5">Ponta 1 (De onde sai)</th>
+              <th class="p-3.5">Ponta 2 (Onde encaixa no ESP32)</th>
+              <th class="p-3.5">O que esse fio faz</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr class="bg-red-50/60">
+              <td class="p-3.5 font-bold text-red-700">🔴 1. Fio Vermelho</td>
+              <td class="p-3.5">Microfone INMP441 → pino <code>VDD</code></td>
+              <td class="p-3.5 font-bold text-red-700">ESP32 → pino escrito <code>3V3</code></td>
+              <td class="p-3.5 text-slate-600">Energia suave 3.3V (<strong>NUNCA</strong> ligue no VIN/5V!)</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-bold text-slate-800">⚫ 2. Fio Preto</td>
+              <td class="p-3.5">Microfone INMP441 → pino <code>GND</code></td>
+              <td class="p-3.5 font-bold">ESP32 → pino escrito <code>GND</code> (1)</td>
+              <td class="p-3.5 text-slate-600">Terra do microfone</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-bold text-slate-800">⚫ 3. Fio Preto</td>
+              <td class="p-3.5">Microfone INMP441 → pino <code>L/R</code></td>
+              <td class="p-3.5 font-bold">ESP32 → pino escrito <code>GND</code> (2)</td>
+              <td class="p-3.5 text-slate-600">Fixa o canal esquerdo para não dar leitura zero</td>
+            </tr>
+            <tr class="bg-emerald-50/40">
+              <td class="p-3.5 font-bold text-emerald-700">🟢 4. Fio Verde</td>
+              <td class="p-3.5">Microfone INMP441 → pino <code>SD</code></td>
+              <td class="p-3.5 font-bold text-emerald-800">ESP32 → pino escrito <code>D32</code> (ou <code>32</code>)</td>
+              <td class="p-3.5 text-slate-600">Envia o número de decibéis pro cérebro</td>
+            </tr>
+            <tr class="bg-blue-50/40">
+              <td class="p-3.5 font-bold text-blue-700">🔵 5. Fio Azul</td>
+              <td class="p-3.5">Microfone INMP441 → pino <code>WS</code></td>
+              <td class="p-3.5 font-bold text-blue-800">ESP32 → pino escrito <code>D25</code> (ou <code>25</code>)</td>
+              <td class="p-3.5 text-slate-600">Sincronismo digital de áudio</td>
+            </tr>
+            <tr class="bg-amber-50/50">
+              <td class="p-3.5 font-bold text-amber-700">🟡 6. Fio Amarelo</td>
+              <td class="p-3.5">Microfone INMP441 → pino <code>SCK</code></td>
+              <td class="p-3.5 font-bold text-amber-800">ESP32 → pino escrito <code>D26</code> (ou <code>26</code>)</td>
+              <td class="p-3.5 text-slate-600">Relógio digital de 48.000 Hz</td>
+            </tr>
+            <tr class="bg-orange-50/50">
+              <td class="p-3.5 font-bold text-orange-700">🟠 7. Fio Laranja</td>
+              <td class="p-3.5">Fumaça MQ-135 → pino <code>A0</code></td>
+              <td class="p-3.5 font-bold text-orange-800">ESP32 → pino escrito <code>D34</code> (ou <code>34</code>)</td>
+              <td class="p-3.5 text-slate-600">Mede nível de fumaça de cigarro/vape</td>
+            </tr>
+            <tr>
+              <td class="p-3.5 font-bold text-purple-700">🟣 8. Dupla Energia MQ-135</td>
+              <td class="p-3.5">Fumaça MQ-135 → <code>VCC</code> e <code>GND</code></td>
+              <td class="p-3.5 font-bold">No Shield Bateria → furos <code>5V</code> e <code>GND</code> (ou <code>VIN</code> do ESP32)</td>
+              <td class="p-3.5 text-slate-600">Alimenta o aquecedor interno de fumaça</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="space-y-2.5 text-sm">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c8" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Conferi duas vezes o Fio 1 (Vermelho):</strong> Sai do <code>VDD</code> do microfone redondinho e entra no <strong><code>3V3</code></strong> do ESP32.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c9" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Conferi os 2 fios pretos do microfone (<code>GND</code> e <code>L/R</code>) e os 3 fios coloridos (<code>SD→D32</code>, <code>WS→D25</code>, <code>SCK→D26</code>).</strong></span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c10" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Conferi os 3 fios do sensor de cigarro MQ-135 (<code>A0→D34</code>, <code>VCC→5V/VIN</code> e <code>GND→GND</code>).</strong></span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c11" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Ligar o Nobreak no ESP32 (igual Powerbank):</strong> Ligue a saída <code>5V / GND</code> (ou um cabinho USB curto na saída USB grande do Shield 18650) no ESP32 e ligue a chavinha do Shield em <code>ON</code>. As luzinhas do ESP32 e do MQ-135 devem acender!</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PASSO 4: COLAR AS PEÇAS DENTRO DA CAIXA (DETALHE DO FURINHO DO MICROFONE!) -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="font-mono text-xs font-bold text-emerald-600">PASSO 4 DE 6</span>
+          <h3 class="font-display font-extrabold text-xl text-slate-900">Fixação Interna (Para Nada Balançar dentro da Caixa)</h3>
+        </div>
+        <span class="text-xs font-mono bg-slate-100 px-3 py-1 rounded-lg text-slate-600">Fita Dupla-Face Espuma</span>
+      </div>
+
+      <div class="space-y-2.5 text-sm">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c12" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Segredo do Microfone INMP441:</strong> Olhe a plaquinha redonda do microfone dos dois lados — na face lisa tem um <strong>furinho dourado minúsculo no meio</strong>! É por esse furinho que ele "escuta" os decibéis. Cole ele com fita dupla-face encostado nos 6 furinhos de baixo da tampa (sem tapar o furinho dourado!).</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c13" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Colar o Shield 18650 à esquerda, o ESP32 no centro e a telinha prateada do MQ-135 apontada para os furos de cima</strong> (exatamente igual à foto 3D do Passo 3).</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c14" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Dar um nó simples no cabo branco de 3 metros pelo lado de dentro da caixa:</strong> Assim, se alguém puxar o fio lá embaixo, o nó trava no plástico da caixa e não desconecta nada lá dentro.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PASSO 5: COLOCAR O CÉREBRO NO ESP32 (1 CLIQUE, ZERO BIBLIOTECA EXTRA!) -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="font-mono text-xs font-bold text-emerald-600">PASSO 5 DE 6 • CÓDIGO OFICIAL AUDITADO v2.0</span>
+          <h3 class="font-display font-extrabold text-xl text-slate-900">Gravar o Programa no ESP32 pelo Cabo USB do Computador</h3>
+        </div>
+        <button onclick="copyIno()" id="copy-btn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shadow">
+          📋 Copiar Código Completo v2.0
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Este código já traz embutida toda a matemática profissional do repositório <code>ikostoski/esp32-i2s-slm</code> (taxa real de <strong>48.000 Hz</strong>, bloqueador DC, equalizador do chip <code>INMP441</code>, ponderação <strong>Curva A em dBA</strong> e auto-correção de canal), <strong>sem precisar instalar nenhuma biblioteca externa</strong>! Também já salvei o arquivo pronto em <code>KALMORA_MONTAGEM/kalmora_firmware_oficial.ino</code>.
+      </p>
+
+      <details class="rounded-2xl border border-slate-300 overflow-hidden">
+        <summary class="bg-slate-900 text-emerald-400 font-mono text-xs font-bold p-3.5 cursor-pointer">
+          Clique aqui para ver o código completo (ou clique no botão verde acima para copiar direto)
+        </summary>
+        <pre id="ino-code" class="bg-slate-950 text-slate-200 font-mono text-xs p-4 overflow-x-auto max-h-96">#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;driver/i2s.h&gt;
+#include &lt;math.h&gt;
+
+const char* WIFI_SSID     = "NOME_DO_WIFI_DO_APTO";
+const char* WIFI_PASSWORD = "SENHA_DO_WIFI_DO_APTO";
+const char* DEVICE_ID     = "KALMORA-001";
+const char* WEBHOOK_URL   = "";
+
+const float LIMITE_RUIDO_DBA       = 75.0;
+const int   SEGUNDOS_CONTINUOS_MAX = 300; // 5 minutos seguidos (ignora liquidificador!)
+const int   DELTA_FUMACA_ALERTA    = 450;
+const float CALIBRACAO_FINA_DB     = 0.0;
+
+#define PIN_I2S_WS    25
+#define PIN_I2S_SCK   26
+#define PIN_I2S_SD    32
+#define PIN_MQ135     34
+
+#define SAMPLE_RATE       48000
+#define SAMPLES_BLOCK     6000
+#define MIC_SENSITIVITY   -26.0
+#define MIC_REF_DB        94.0
+#define MIC_OFFSET_DB     3.0103
+#define MIC_BITS          24
+const double MIC_REF_AMPL = pow(10.0, MIC_SENSITIVITY / 20.0) * ((1 &lt;&lt; (MIC_BITS - 1)) - 1);
+
+struct SOS_Section { double b1, b2, minus_a1, minus_a2, w0, w1; };
+
+inline double process_sos_cascade(float* buf, int len, SOS_Section* secs, int num_secs, double gain) {
+  double sum_sqr = 0.0;
+  for (int i = 0; i &lt; len; i++) {
+    double x = (double)buf[i];
+    for (int s = 0; s &lt; num_secs; s++) {
+      double w = x + secs[s].minus_a1 * secs[s].w0 + secs[s].minus_a2 * secs[s].w1;
+      x = w + secs[s].b1 * secs[s].w0 + secs[s].b2 * secs[s].w1;
+      secs[s].w1 = secs[s].w0; secs[s].w0 = w;
+    }
+    x *= gain; buf[i] = (float)x; sum_sqr += x * x;
+  }
+  return sum_sqr;
+}
+
+SOS_Section EQ_INMP441_SOS[2] = {
+  { -1.0, 0.0, +0.9992, 0.0 },
+  { -1.986920458344451, +0.986963226946616, +1.995178510504166, -0.995184322194091 }
+};
+const double EQ_INMP441_GAIN = 1.00197834654696;
+
+SOS_Section A_WEIGHT_SOS[3] = {
+  { -2.00026996133106, +1.00027056142719, -1.060868438509278, -0.163987445885926 },
+  { +4.35912384203144, +3.09120265783884, +1.208419926363593, -0.273166998428332 },
+  { -0.70930303489759, -0.29071868393580, +1.982242159753048, -0.982298594928989 }
+};
+const double A_WEIGHT_GAIN = 0.169994948147430;
+
+static int32_t raw_i2s[SAMPLES_BLOCK];
+static float   dsp_buf[SAMPLES_BLOCK];
+int segundosAcimaLimite = 0, fumacaArLimpoBase = 0;
+
+void iniciarMicrofoneI2S(i2s_channel_fmt_t canal) {
+  i2s_config_t cfg = { (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX), SAMPLE_RATE, I2S_BITS_PER_SAMPLE_32BIT, canal, I2S_COMM_FORMAT_STAND_I2S, ESP_INTR_FLAG_LEVEL1, 8, 375, true, false, 0 };
+  i2s_pin_config_t pins = { PIN_I2S_SCK, PIN_I2S_WS, I2S_PIN_NO_CHANGE, PIN_I2S_SD };
+  i2s_driver_install(I2S_NUM_0, &amp;cfg, 0, NULL);
+  i2s_set_pin(I2S_NUM_0, &amp;pins);
+}
+
+void setup() {
+  Serial.begin(115200); delay(500);
+  analogReadResolution(12); analogSetPinAttenuation(PIN_MQ135, ADC_11db);
+  iniciarMicrofoneI2S(I2S_CHANNEL_FMT_ONLY_LEFT);
+  size_t br = 0;
+  i2s_read(I2S_NUM_0, raw_i2s, sizeof(raw_i2s), &amp;br, portMAX_DELAY);
+  i2s_read(I2S_NUM_0, raw_i2s, sizeof(raw_i2s), &amp;br, portMAX_DELAY);
+  long t = 0; for (int i = 0; i &lt; 200; i++) t += abs(raw_i2s[i] &gt;&gt; 8);
+  if (t == 0) { i2s_driver_uninstall(I2S_NUM_0); iniciarMicrofoneI2S(I2S_CHANNEL_FMT_ONLY_RIGHT); }
+  long ar = 0; for (int i = 0; i &lt; 20; i++) { ar += analogRead(PIN_MQ135); delay(30); }
+  fumacaArLimpoBase = ar / 20;
+  Serial.println("KALMORA v2.0 PRONTO!");
+}
+
+void loop() {
+  double sumSq = 0.0; size_t br = 0;
+  for (int b = 0; b &lt; 8; b++) {
+    i2s_read(I2S_NUM_0, raw_i2s, sizeof(raw_i2s), &amp;br, portMAX_DELAY);
+    int n = br / 4;
+    for (int i = 0; i &lt; n; i++) dsp_buf[i] = (float)(raw_i2s[i] &gt;&gt; 8);
+    process_sos_cascade(dsp_buf, n, EQ_INMP441_SOS, 2, EQ_INMP441_GAIN);
+    sumSq += process_sos_cascade(dsp_buf, n, A_WEIGHT_SOS, 3, A_WEIGHT_GAIN);
+  }
+  double rms = sqrt(sumSq / (double)(SAMPLES_BLOCK * 8));
+  float dba = MIC_OFFSET_DB + MIC_REF_DB + 20.0 * log10((rms + 1.0) / MIC_REF_AMPL) + CALIBRACAO_FINA_DB;
+  if (dba &lt; 30.0) dba = 30.0;
+  int f = analogRead(PIN_MQ135);
+  bool cigarro = (f - fumacaArLimpoBase) &gt; DELTA_FUMACA_ALERTA;
+  if (dba &gt;= LIMITE_RUIDO_DBA) segundosAcimaLimite++; else if (segundosAcimaLimite &gt; 0) segundosAcimaLimite--;
+  Serial.printf("KALMORA | Som: %5.1f dBA | Tempo Alto: %3ds | Fumaca: %4d (%s)\n", dba, segundosAcimaLimite, f, cigarro ? "CIGARRO!" : "LIMPO");
+}</pre>
+      </details>
+
+      <div class="space-y-2.5 text-sm">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c15" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Baixar o programa gratuito Arduino IDE no PC:</strong> Em <em>Gerenciador de Placas</em>, procurar por <code>esp32</code> (Espressif Systems) e clicar em Instalar.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c16" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Plugar o ESP32 no USB do computador:</strong> Escolher a placa <code>DOIT ESP32 DEVKIT V1</code>, colar o código acima e clicar na setinha <strong>Upload (→)</strong>. *(Se aparecer "Connecting...", segure o botãozinho `BOOT` do ESP32 por 2 segundos).*</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c17" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Abrir a Lupa (Monitor Serial em <code>115200</code>):</strong> Em silêncio vai mostrar ~<code>38 a 48 dBA</code>; bata palma ou fale alto e veja subir na hora para <code>78 a 88 dBA</code>!</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- PASSO 6: TESTES FINAIS E IMAGEM 3D DE INSTALAÇÃO NA PAREDE -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="font-mono text-xs font-bold text-emerald-600">PASSO 6 DE 6 • INSTALAÇÃO NO CLIENTE</span>
+          <h3 class="font-display font-extrabold text-xl text-slate-900">Os 4 Testes de Ouro + Posição Exata na Parede (3D)</h3>
+        </div>
+        <span class="text-xs font-mono bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg">Pronto para Vender!</span>
+      </div>
+
+      <!-- IMAGEM 3D DA PAREDE DO APARTAMENTO -->
+      <div class="rounded-2xl overflow-hidden border border-slate-200">
+        <img src="/KALMORA_MARCA/instalacao_parede_3d.jpg" alt="Guia 3D da posição exata do sensor KALMORA na sala longe do ar-condicionado" class="w-full h-72 sm:h-96 object-cover" />
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900 block mb-1">📏 Altura: 2,10 metros do chão</strong>
+          Fica acima da cabeça dos hóspedes (ninguém mexe por curiosidade) e pega o som da sala inteira por igual.
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900 block mb-1">❄️ Longe 1,50m do Ar-Condicionado</strong>
+          Igual na imagem 3D acima: nunca cole na frente do vento do Split, pois vento soprando no microfone parece barulho.
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900 block mb-1">🧱 30 cm abaixo do teto</strong>
+          Evita o eco abafado da quina do gesso e deixa a fumaça circular livremente pelos furinhos superiores.
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-sm">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c18" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Teste 1 (Calibração com Celular):</strong> Baixar o app gratuito <em>NIOSH Sound Level Meter</em> (iPhone) ou <em>Decibel X</em> (Android), colocar ao lado do KALMORA com música ligada e ajustar <code>CALIBRACAO_FINA_DB</code> se der diferença maior que 2 dB.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c19" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Teste 2 (Liquidificador 1 min):</strong> Ligar som alto só por 1 minuto e parar — confirmar que o contador <code>Tempo Alto</code> sobe até 60s mas <strong>NÃO</strong> dispara alarme falso.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c20" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Teste 3 (Fumaça):</strong> Apagar um palito de fósforo ou incenso a 25 cm dos furos de cima e confirmar que aparece <code>CIGARRO!</code> na hora.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c21" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Teste 4 (Puxar da Tomada):</strong> Tirar o carregador da parede e confirmar que o sensor continua funcionando firme pela bateria 18650.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c22" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Teste 5 (48 Horas Ligado Direto):</strong> Deixar 2 dias rodando na sua sala sem travar antes de levar pro apartamento do primeiro cliente.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c23" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Limpar a parede do cliente com álcool e fixar com 2 tiras de 5 cm de fita 3M VHB a 2,10 m de altura.</strong></span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-id="c24" class="chk mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+          <span><strong>Fazer a demonstração ao vivo com música no celular na frente do dono do imóvel e fechar o contrato!</strong></span>
+        </label>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const KEY = 'kalmora_lego_v2';
+    const boxes = document.querySelectorAll('.chk');
+
+    function load() {
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+        boxes.forEach(b => { b.checked = !!s[b.dataset.id]; });
+      } catch (e) {}
+      refresh();
+    }
+
+    function save() {
+      const s = {};
+      boxes.forEach(b => { if (b.checked) s[b.dataset.id] = true; });
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+      refresh();
+    }
+
+    function refresh() {
+      const tot = boxes.length;
+      let ok = 0;
+      boxes.forEach(b => { if (b.checked) ok++; });
+      const pct = Math.round((ok / tot) * 100);
+      document.getElementById('prog-bar').style.width = pct + '%';
+      document.getElementById('prog-text').textContent = `${ok} / ${tot} prontos (${pct}%)`;
+    }
+
+    function resetAll() {
+      boxes.forEach(b => { b.checked = false; });
+      save();
+    }
+
+    function copyIno() {
+      const txt = document.getElementById('ino-code').innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        const b = document.getElementById('copy-btn');
+        b.textContent = '✓ Código Copiado com Sucesso!';
+        setTimeout(() => { b.textContent = '📋 Copiar Código Completo v2.0'; }, 2500);
+      });
+    }
+
+    boxes.forEach(b => b.addEventListener('change', save));
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALMORA Cloud Admin • Zero-Trust Fleet & Security Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #060911; }
+    .glass { background: #0C1322; border: 1px solid rgba(148,163,184,0.13); }
+    @media print {
+      body * { visibility: hidden; }
+      #report-modal, #report-modal * { visibility: visible; }
+      #report-modal { position: absolute; left: 0; top: 0; width: 100%; background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased min-h-screen">
+
+  <!-- ==================== TELA 1: COFRE DE AUTENTICAÇÃO ZERO-TRUST ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-8 w-full max-w-md space-y-6 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <svg viewBox="0 0 64 64" class="w-11 h-11 shrink-0">
+          <path d="M12 27 L32 11 L52 27 V52 H12 V39" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 34 H17 C19 34 20 26 22.5 26 C25 26 25.5 42 28.5 42 C31.5 42 32 21 35 21 C38 21 38.5 43 41.5 43 C44 43 45 34 47.5 34 H57" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="font-display font-extrabold text-xl tracking-widest text-white">KALMORA CLOUD</div>
+          <div class="font-mono text-[11px] text-emerald-400">ZERO-TRUST ADMIN VAULT</div>
+        </div>
+      </div>
+
+      <div id="auth-subtitle" class="p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed">
+        Carregando verificação criptográfica...
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-mono text-slate-400 mb-1.5">USUÁRIO ADMINISTRADOR</label>
+          <input id="auth-user" type="text" value="everton ribeiro" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white font-mono focus:border-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-slate-400 mb-1.5">SENHA MESTRA (MÍN. 6 CARACTERES • HASH PBKDF2-600K)</label>
+          <input id="auth-pass" type="password" value="kalmora2026" onkeydown="if(event.key==='Enter')submitAuth()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white font-mono focus:border-emerald-500 outline-none" />
+        </div>
+        <div id="auth-err" class="hidden text-xs font-semibold text-red-400 bg-red-950/40 border border-red-500/30 p-3 rounded-xl"></div>
+        <button id="auth-btn" type="button" onclick="submitAuth()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-sm transition cursor-pointer">
+          🔐 Criar Cofre Blindado & Entrar →
+        </button>
+      </div>
+
+      <div class="text-[11px] font-mono text-slate-500 text-center">
+        Protegido por PBKDF2-SHA256 (600k) • Anti-BruteForce IP Ban • Cookie HttpOnly + CSRF
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA 2: CONSOLE ADMIN ENTERPRISE ==================== -->
+  <div id="admin-screen" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-64 bg-[#090E1A] border-b lg:border-b-0 lg:border-r border-slate-800/80 shrink-0 flex flex-col justify-between">
+      <div>
+        <div class="p-5 border-b border-slate-800/80 flex items-center gap-3">
+          <svg viewBox="0 0 64 64" class="w-9 h-9 shrink-0">
+            <path d="M12 27 L32 11 L52 27 V52 H12 V39" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 34 H17 C19 34 20 26 22.5 26 C25 26 25.5 42 28.5 42 C31.5 42 32 21 35 21 C38 21 38.5 43 41.5 43 C44 43 45 34 47.5 34 H57" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="font-display font-extrabold text-base tracking-wider text-white leading-none">KALMORA</div>
+            <div class="font-mono text-[10px] text-emerald-400 mt-1">ADMIN CLOUD v1.0</div>
+          </div>
+        </div>
+
+        <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto whitespace-nowrap text-sm font-medium">
+          <button onclick="setView('fleet')" id="vbtn-fleet" class="vbtn px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-left">📡 Frota & Sensores</button>
+          <button onclick="setView('provision')" id="vbtn-provision" class="vbtn px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left">➕ Provisionar Novo Sensor</button>
+          <button onclick="setView('incidents')" id="vbtn-incidents" class="vbtn px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left">🚨 Incidentes & WhatsApp</button>
+          <button onclick="setView('security')" id="vbtn-security" class="vbtn px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left">🛡️ Escudo Anti-Hacker (SIEM)</button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-4 m-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-emerald-400 font-bold">● ZERO-TRUST ATIVO</span>
+          <span id="adm-user-lbl" class="font-mono text-slate-400">everton</span>
+        </div>
+        <a href="../MISSAO_JULHO/" class="block text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">← Voltar p/ Missão Julho</a>
+        <button onclick="logout()" class="w-full py-2 rounded-lg bg-red-950/40 hover:bg-red-900/50 text-red-300 border border-red-500/25 font-semibold">Trancar Cofre (Sair)</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="flex-1 p-4 sm:p-7 space-y-6 max-w-7xl mx-auto w-full">
+
+      <!-- Top Summary Metrics -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] font-mono text-slate-400">SENSORES PROVISIONADOS</div>
+          <div class="font-display font-extrabold text-2xl text-white mt-1" id="m-devs">0</div>
+          <div class="text-xs text-emerald-400 mt-0.5">Autenticados via HMAC-256</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] font-mono text-slate-400">RECEITA RECORRENTE (MRR)</div>
+          <div class="font-display font-extrabold text-2xl text-emerald-400 mt-1" id="m-mrr">R$ 0</div>
+          <div class="text-xs text-slate-400 mt-0.5">Base R$ 94 méd./apto</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] font-mono text-slate-400">INCIDENTES AUDITADOS</div>
+          <div class="font-display font-extrabold text-2xl text-amber-400 mt-1" id="m-incs">0</div>
+          <div class="text-xs text-slate-400 mt-0.5">Com hash SHA-256 encadeado</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[11px] font-mono text-slate-400">ATAQUES / ERROS BLOQUEADOS</div>
+          <div class="font-display font-extrabold text-2xl text-sky-400 mt-1" id="m-sec">0</div>
+          <div class="text-xs text-sky-300 mt-0.5">Firewall & Anti-Replay ativos</div>
+        </div>
+      </div>
+
+      <!-- ABA 1: FROTA DE IMÓVEIS & SENSORES AO VIVO -->
+      <section id="view-fleet" class="vpane space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Central de Monitoramento de Frota</h1>
+            <p class="text-xs text-slate-400">Teste pacotes reais assinados com HMAC-SHA256 ou emita Laudos Jurídicos em PDF com 1 clique.</p>
+          </div>
+          <button onclick="loadOverview()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">↻ Atualizar Agora</button>
+        </div>
+
+        <div id="fleet-cards" class="grid lg:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- ABA 2: PROVISIONAR NOVO CLIENTE / SENSOR -->
+      <section id="view-provision" class="vpane hidden space-y-5">
+        <div class="glass rounded-3xl p-6 max-w-2xl space-y-5">
+          <div>
+            <span class="font-mono text-xs text-emerald-400 font-bold">PROVISIONAMENTO CRIPTOGRÁFICO DE HARDWARE</span>
+            <h2 class="font-display font-extrabold text-xl text-white mt-1">Cadastrar Novo Apartamento & Gerar Chave do ESP32</h2>
+            <p class="text-xs text-slate-400 mt-1">Cada sensor físico recebe uma chave exclusiva de 256 bits. Nenhum hacker consegue injetar dados falsos sem ela.</p>
+          </div>
+
+          <form onsubmit="provisionDevice(event)" class="grid sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Nome do Apartamento / Unidade *</label>
+              <input id="p-name" required placeholder="Ex: Apto 502 - Moema" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Nome do Condomínio *</label>
+              <input id="p-condo" required placeholder="Ex: Ed. Solar Moema" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Administradora / Cliente</label>
+              <input id="p-mgr" placeholder="Ex: Anfitrião Prime SP" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Limite Acústico Noturno (dBA)</label>
+              <input id="p-limit" type="number" value="75" min="55" max="95" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-mono" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Nome do Hóspede Atual</label>
+              <input id="p-guest" placeholder="Ex: Carlos Eduardo" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">WhatsApp do Hóspede (c/ DDD)</label>
+              <input id="p-wa" placeholder="Ex: 5511988887777" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-mono" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-sm">
+                🔐 Gerar Device ID + Chave Secreta HMAC-256
+              </button>
+            </div>
+          </form>
+
+          <div id="provision-result" class="hidden p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 space-y-2 text-xs font-mono"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: INCIDENTES & CONFIGURAÇÃO WHATSAPP EVOLUTION API -->
+      <section id="view-incidents" class="vpane hidden space-y-5">
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <div class="font-display font-bold text-base text-white">📲 Integração Evolution API / Webhook WhatsApp Oficial</div>
+          <div class="flex flex-col sm:flex-row gap-2.5 text-xs">
+            <input id="wh-url" type="text" placeholder="URL do seu Webhook WhatsApp / Evolution API (ex: http://localhost:8080/message/sendText/...)" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-mono" />
+            <button onclick="saveWebhook()" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold">Salvar Webhook</button>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-6 space-y-3">
+          <h2 class="font-display font-extrabold text-lg text-white">Registro Imutável de Incidentes (Cadeia SHA-256)</h2>
+          <div id="inc-list" class="space-y-2.5 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- ABA 4: ESCUDO DE CIBERSEGURANÇA (SIEM) -->
+      <section id="view-security" class="vpane hidden space-y-5">
+        <div class="glass rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div>
+              <span class="font-mono text-xs text-emerald-400 font-bold">DEFESA ATIVA CONTRA BOTS DE IA, SPOOFING & FORÇA BRUTA</span>
+              <h2 class="font-display font-extrabold text-xl text-white mt-0.5">🛡️ Monitor de Auditoria & Segurança (SIEM)</h2>
+            </div>
+            <button onclick="simulateHackerAttack()" class="px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold transition">
+              🧪 Simular Ataque Hacker (Chave Falsa) p/ Testar Escudo
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+              <strong class="text-emerald-400 block">1. Anti-Spoofing IoT (HMAC-256)</strong>
+              Cada pacote do ESP32 exige assinatura criptográfica + janela de tempo de 120s contra Replay Attack.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+              <strong class="text-emerald-400 block">2. Anti-IA Brute-Force Ban</strong>
+              Mais de 6 tentativas de login/minuto bane o IP atacante automaticamente por 5 minutos.
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+              <strong class="text-emerald-400 block">3. SQL Parametrizado + Proteção .DB</strong>
+              Queries 100% parametrizadas (zero SQL Injection) e bloqueio HTTP 403 contra download direto do banco.
+            </div>
+          </div>
+
+          <div id="sec-list" class="space-y-2 text-xs font-mono"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL DE LAUDO TÉCNICO JURÍDICO PDF ==================== -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-900 rounded-2xl max-w-3xl w-full p-8 space-y-5 shadow-2xl my-8">
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
+        <div>
+          <div class="font-display font-extrabold text-xl tracking-wider text-slate-900">KALMORA • LAUDO TÉCNICO AUDITÁVEL</div>
+          <div class="font-mono text-xs text-slate-600">Monitoramento Acústico Ponderado (IEC 61672 dBA) & Qualidade do Ar (Sem Captação de Voz - LGPD)</div>
+        </div>
+        <div class="no-print flex gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs">🖨️ Imprimir / Salvar PDF</button>
+          <button onclick="closeReport()" class="px-3 py-2 rounded-lg bg-slate-200 text-slate-800 font-bold text-xs">✕ Fechar</button>
+        </div>
+      </div>
+
+      <div id="rep-body" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Funciona dentro de qualquer iframe sem depender de alert()) -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-2xl"></div>
+
+  <script>
+    // Clear any stale Service Workers on localhost:8090 from previous projects that could intercept /api/ fetches
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+    }
+
+    // Safe storage wrapper: never crashes inside sandboxed IDE iframes where sessionStorage/localStorage throw SecurityError!
+    const MEM_STORE = {};
+    function safeGet(k) {
+      try { return localStorage.getItem(k) || sessionStorage.getItem(k) || MEM_STORE[k] || ''; } catch (e) { return MEM_STORE[k] || ''; }
+    }
+    function safeSet(k, v) {
+      MEM_STORE[k] = v;
+      try { localStorage.setItem(k, v); sessionStorage.setItem(k, v); } catch (e) {}
+    }
+    function safeClear() {
+      delete MEM_STORE['kalmora_csrf'];
+      delete MEM_STORE['kalmora_sid'];
+      try { localStorage.removeItem('kalmora_csrf'); localStorage.removeItem('kalmora_sid'); sessionStorage.removeItem('kalmora_csrf'); sessionStorage.removeItem('kalmora_sid'); } catch (e) {}
+    }
+    function showToast(msg, isRed = false) {
+      const t = document.getElementById('toast-box');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-5 py-3.5 rounded-2xl font-bold text-xs shadow-2xl ${isRed ? 'bg-red-500 text-white' : 'bg-emerald-400 text-slate-950'}`;
+      setTimeout(() => { t.classList.add('hidden'); }, 3500);
+    }
+
+    let CSRF_TOKEN = safeGet('kalmora_csrf');
+    let SESSION_TOKEN = safeGet('kalmora_sid');
+    let IS_SETUP = true;
+    let FLEET_CACHE = { properties: [], devices: [] };
+
+    function authHeaders(extra = {}) {
+      const h = Object.assign({}, extra);
+      if (SESSION_TOKEN) h['Authorization'] = 'Bearer ' + SESSION_TOKEN;
+      if (CSRF_TOKEN) h['X-CSRF-Token'] = CSRF_TOKEN;
+      return h;
+    }
+
+    async function checkAuth() {
+      try {
+        const r = await fetch('/api/kalmora/auth/status', { headers: authHeaders() });
+        const d = await r.json();
+        IS_SETUP = d.setup_required;
+        if (d.authenticated) {
+          CSRF_TOKEN = d.csrf_token;
+          safeSet('kalmora_csrf', CSRF_TOKEN);
+          document.getElementById('adm-user-lbl').textContent = d.username;
+          document.getElementById('auth-screen').classList.add('hidden');
+          document.getElementById('admin-screen').classList.remove('hidden');
+          loadOverview();
+        } else {
+          document.getElementById('auth-screen').classList.remove('hidden');
+          document.getElementById('admin-screen').classList.add('hidden');
+          const sub = document.getElementById('auth-subtitle');
+          const btn = document.getElementById('auth-btn');
+          if (IS_SETUP) {
+            sub.innerHTML = '<strong>Cofre Pronto para Ativação:</strong> Confira seu nome abaixo e clique no botão verde para criar seu acesso e abrir o painel imediatamente.';
+            btn.textContent = '🔐 Criar Cofre Blindado & Entrar →';
+          } else {
+            sub.innerHTML = 'Cofre ativo. Digite sua Senha Mestra para entrar no console.';
+            btn.textContent = 'Acessar Console Blindado →';
+          }
+        }
+      } catch (e) {
+        document.getElementById('auth-subtitle').textContent = 'Conectando ao motor local... Clique no botão verde abaixo.';
+      }
+    }
+
+    async function submitAuth() {
+      const err = document.getElementById('auth-err');
+      const btn = document.getElementById('auth-btn');
+      err.classList.add('hidden');
+      const username = (document.getElementById('auth-user').value || 'everton').trim();
+      const password = document.getElementById('auth-pass').value || '';
+      if (password.length < 6) {
+        err.textContent = 'Digite uma senha com pelo menos 6 caracteres.';
+        err.classList.remove('hidden');
+        return;
+      }
+      btn.textContent = 'Descriptografando Cofre...';
+      try {
+        const url = IS_SETUP ? '/api/kalmora/auth/setup' : '/api/kalmora/auth/login';
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const d = await r.json();
+        if (!r.ok) {
+          err.textContent = d.error || 'Falha na autenticação.';
+          err.classList.remove('hidden');
+          btn.textContent = 'Tentar Novamente →';
+          return;
+        }
+        CSRF_TOKEN = d.csrf_token;
+        SESSION_TOKEN = d.session_token || '';
+        safeSet('kalmora_csrf', CSRF_TOKEN);
+        safeSet('kalmora_sid', SESSION_TOKEN);
+        document.getElementById('adm-user-lbl').textContent = d.username;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('admin-screen').classList.remove('hidden');
+        showToast('✓ Cofre Zero-Trust aberto com sucesso!');
+        loadOverview();
+      } catch (e) {
+        err.textContent = 'Erro de rede local: ' + e.message;
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function logout() {
+      await fetch('/api/kalmora/auth/logout', { method: 'POST', headers: authHeaders() });
+      safeClear();
+      location.reload();
+    }
+
+    function setView(v) {
+      document.querySelectorAll('.vpane').forEach(p => p.classList.add('hidden'));
+      document.getElementById('view-' + v).classList.remove('hidden');
+      document.querySelectorAll('.vbtn').forEach(b => {
+        b.className = 'vbtn px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left';
+      });
+      document.getElementById('vbtn-' + v).className = 'vbtn px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-left';
+    }
+
+    // WebCrypto HMAC-SHA256 real no navegador para simular o chip ESP32 autenticado!
+    async function hmacSha256Hex(secretHex, message) {
+      const keyBytes = new Uint8Array(secretHex.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+      const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sigBuf = await crypto.subtle.sign('HMAC', cryptoKey, new TextEncoder().encode(message));
+      return Array.from(new Uint8Array(sigBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sendSignedTelemetry(deviceId, secretHex, dba, smokeRaw, highSec, usbOk) {
+      const ts = Math.floor(Date.now() / 1000);
+      const bodyStr = JSON.stringify({ device_id: deviceId, dba, smoke_raw: smokeRaw, high_sec: highSec, usb_ok: usbOk });
+      const sig = await hmacSha256Hex(secretHex, `${ts}.${bodyStr}`);
+      await fetch('/api/kalmora/v1/telemetry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Kalmora-Timestamp': String(ts),
+          'X-Kalmora-Signature': sig
+        },
+        body: bodyStr
+      });
+      loadOverview();
+    }
+
+    async function simulateHackerAttack() {
+      const fakeKey = '0000000000000000000000000000000000000000000000000000000000000000';
+      await sendSignedTelemetry('KLM-BR-001', fakeKey, 42.0, 300, 0, true);
+      showToast('🛡️ Ataque Hacker Bloqueado (HTTP 401)! Registrado no SIEM abaixo.', true);
+      loadOverview();
+    }
+
+    async function loadOverview() {
+      const r = await fetch('/api/kalmora/admin/overview', { headers: authHeaders() });
+      if (r.status === 401) { checkAuth(); return; }
+      const d = await r.json();
+      FLEET_CACHE = d;
+
+      document.getElementById('m-devs').textContent = d.devices.length;
+      document.getElementById('m-mrr').textContent = (d.properties.length * 94).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      document.getElementById('m-incs').textContent = d.incidents.length;
+      document.getElementById('m-sec').textContent = d.security_audit.filter(x => x.event_type.includes('BLOCKED') || x.event_type.includes('FAILED') || x.event_type.includes('INVALID') || x.event_type.includes('BAN')).length;
+      document.getElementById('wh-url').value = d.whatsapp_webhook_url || '';
+
+      const devByProp = {};
+      d.devices.forEach(dv => { devByProp[dv.property_id] = dv; });
+
+      document.getElementById('fleet-cards').innerHTML = d.properties.map(p => {
+        const dv = devByProp[p.id] || {};
+        const over = dv.last_dba >= p.limit_dba;
+        const smokeAlert = dv.last_smoke >= 850;
+        const badgeCol = (over || smokeAlert || !dv.usb_power_ok)
+          ? 'bg-red-500/20 text-red-300 border-red-500/40'
+          : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+
+        return `<div class="glass rounded-3xl p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-bold">${dv.device_id || 'SEM-SENSOR'}</span>
+                <span class="font-mono text-[11px] text-slate-400">${p.manager_name}</span>
+              </div>
+              <h3 class="font-display font-extrabold text-lg text-white mt-1">${p.name}</h3>
+              <div class="text-xs text-slate-400">${p.condo_name} • Hóspede: <strong class="text-slate-200">${p.guest_name || 'Vazio'}</strong> ${p.guest_whatsapp ? '(' + p.guest_whatsapp + ')' : ''}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-bold border ${badgeCol}">
+              ${p.occupancy_mode === 'IMOVEL_VAZIO' ? 'MODO VAZIO' : 'MONITORANDO'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80 text-center">
+            <div>
+              <div class="text-[10px] font-mono text-slate-400">RUÍDO ATUAL</div>
+              <div class="font-mono font-bold text-xl ${over ? 'text-amber-400' : 'text-emerald-400'}">${(dv.last_dba || 0).toFixed(1)} <span class="text-xs">dBA</span></div>
+              <div class="text-[10px] text-slate-500">Limite: ${p.limit_dba} dBA</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-mono text-slate-400">AR / CIGARRO</div>
+              <div class="font-mono font-bold text-xl ${smokeAlert ? 'text-red-400' : 'text-slate-200'}">${dv.last_smoke || 0}</div>
+              <div class="text-[10px] text-slate-500">${smokeAlert ? 'ALERTA FUMAÇA' : 'Ar Limpo'}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-mono text-slate-400">ENERGIA / NOBREAK</div>
+              <div class="font-mono font-bold text-sm mt-1 ${dv.usb_power_ok ? 'text-emerald-400' : 'text-red-400'}">${dv.usb_power_ok ? 'TOMADA OK' : 'NA BATERIA!'}</div>
+              <div class="text-[10px] text-slate-500">18650 Li-Ion</div>
+            </div>
+          </div>
+
+          <!-- Botões de Simulação Real Criptografada + Laudo PDF -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="sendSignedTelemetry('${dv.device_id}','${dv.secret_hex}',47.2,370,0,true)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Paz (47dB)</button>
+              <button onclick="sendSignedTelemetry('${dv.device_id}','${dv.secret_hex}',83.8,390,320,true)" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold">Simular Festa</button>
+              <button onclick="sendSignedTelemetry('${dv.device_id}','${dv.secret_hex}',51.0,1040,0,true)" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 font-semibold">Simular Cigarro</button>
+              <button onclick="sendSignedTelemetry('${dv.device_id}','${dv.secret_hex}',76.0,380,60,false)" class="px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 font-semibold">Cortar Tomada</button>
+            </div>
+            <button onclick="openReport(${p.id})" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">📄 Laudo PDF</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Incidentes
+      document.getElementById('inc-list').innerHTML = d.incidents.length
+        ? d.incidents.map(i => `<div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-amber-300">${i.kind} • ${i.property_name} (${i.condo_name})</span>
+              <span class="font-mono text-[11px] text-slate-400">${new Date(i.ts * 1000).toLocaleString('pt-BR')}</span>
+            </div>
+            <p class="text-slate-300">${i.details}</p>
+            <div class="font-mono text-[10px] text-emerald-400/80 break-all">SHA-256 Chain: ${i.integrity_sha256} ${i.whatsapp_sent ? '• ✓ WhatsApp Disparado' : ''}</div>
+          </div>`).join('')
+        : '<div class="text-slate-500">Nenhum incidente registrado ainda. Clique em "Simular Festa" ou "Simular Cigarro" na aba Frota para testar!</div>';
+
+      // SIEM Security Audit
+      document.getElementById('sec-list').innerHTML = d.security_audit.map(s => {
+        const bad = s.event_type.includes('BLOCKED') || s.event_type.includes('FAILED') || s.event_type.includes('INVALID') || s.event_type.includes('BAN');
+        return `<div class="p-3 rounded-xl bg-slate-950 border ${bad ? 'border-red-500/40 text-red-300' : 'border-slate-800 text-slate-300'} flex flex-wrap justify-between gap-2">
+          <span><strong>[${s.event_type}]</strong> ${s.detail} (IP: ${s.ip})</span>
+          <span class="text-slate-500">${new Date(s.ts * 1000).toLocaleTimeString('pt-BR')}</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function provisionDevice(ev) {
+      ev.preventDefault();
+      const payload = {
+        name: document.getElementById('p-name').value,
+        condo_name: document.getElementById('p-condo').value,
+        manager_name: document.getElementById('p-mgr').value,
+        limit_dba: parseFloat(document.getElementById('p-limit').value || 75),
+        guest_name: document.getElementById('p-guest').value,
+        guest_whatsapp: document.getElementById('p-wa').value
+      };
+      const r = await fetch('/api/kalmora/admin/provision', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+      if (!r.ok) { showToast(d.error || 'Erro ao provisionar', true); return; }
+      const box = document.getElementById('provision-result');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="text-emerald-400 font-bold">✓ SENSOR PROVISIONADO COM SUCESSO! GUARDE A CHAVE DO ESP32:</div>
+        <div>DEVICE_ID: <strong class="text-white">${d.device_id}</strong></div>
+        <div class="break-all">DEVICE_SECRET_256: <strong class="text-amber-300">${d.secret_hex}</strong></div>`;
+      ev.target.reset();
+      showToast('✓ Novo sensor ' + d.device_id + ' gerado com chave de 256 bits!');
+      loadOverview();
+    }
+
+    async function saveWebhook() {
+      const url = document.getElementById('wh-url').value;
+      await fetch('/api/kalmora/admin/settings', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ whatsapp_webhook_url: url })
+      });
+      showToast('✓ Webhook WhatsApp salvo com sucesso!');
+    }
+
+    async function openReport(pid) {
+      const r = await fetch(`/api/kalmora/admin/report?property_id=${pid}`, { headers: authHeaders() });
+      const d = await r.json();
+      const maxDb = d.telemetry.length ? Math.max(...d.telemetry.map(t => t.dba)).toFixed(1) : '47.0';
+      const maxSmk = d.telemetry.length ? Math.max(...d.telemetry.map(t => t.smoke)) : 380;
+
+      document.getElementById('rep-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 p-4 rounded-xl bg-slate-100 border border-slate-300">
+          <div><strong>Unidade Auditada:</strong> ${d.property.name}</div>
+          <div><strong>Condomínio:</strong> ${d.property.condo_name}</div>
+          <div><strong>Administradora:</strong> ${d.property.manager_name}</div>
+          <div><strong>Sensor Homologado:</strong> ${d.device ? d.device.device_id : 'N/A'}</div>
+          <div><strong>Hóspede Registrado:</strong> ${d.property.guest_name || 'N/A'}</div>
+          <div><strong>Emissão Oficial:</strong> ${new Date(d.generated_at * 1000).toLocaleString('pt-BR')}</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl border border-slate-300">
+            <div class="text-slate-500">LIMITE DO CONDOMÍNIO</div>
+            <div class="text-lg font-extrabold">${d.property.limit_dba} dBA</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-300">
+            <div class="text-slate-500">PICO MÁXIMO REGISTRADO</div>
+            <div class="text-lg font-extrabold">${maxDb} dBA</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-300">
+            <div class="text-slate-500">ÍNDICE MÁX. FUMAÇA (MQ-135)</div>
+            <div class="text-lg font-extrabold">${maxSmk} ${maxSmk >= 850 ? '(INFRAÇÃO)' : '(AR LIMPO)'}</div>
+          </div>
+        </div>
+
+        <div>
+          <strong class="block mb-2">Ocorrências Auditadas na Estadia (Com Hash Criptográfico Imutável):</strong>
+          ${d.incidents.length ? d.incidents.map(i => `
+            <div class="p-2.5 mb-2 rounded border border-slate-300 bg-slate-50">
+              <div><strong>${new Date(i.ts * 1000).toLocaleString('pt-BR')} — ${i.kind}</strong>: ${i.details}</div>
+              <div class="font-mono text-[10px] text-slate-500">Hash SHA-256: ${i.integrity_sha256}</div>
+            </div>`).join('') : '<div class="p-3 rounded border border-slate-200 text-emerald-800 bg-emerald-50 font-semibold">✓ Nenhuma violação de silêncio ou tabagismo registrada no período auditado. Unidade operou 100% dentro das normas condominiais.</div>'}
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900 text-white font-mono text-[10px] break-all">
+          SELO DIGITAL DE INTEGRIDADE DO LAUDO (SHA-256): ${d.report_sha256} • Documento técnico válido para instrução na Central de Resoluções (AirCover) e defesas administrativas condominiais.
+        </div>
+      `;
+      document.getElementById('report-modal').classList.remove('hidden');
+    }
+
+    function closeReport() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>

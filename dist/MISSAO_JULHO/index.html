@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALMORA OS • Painel Pessoal do Everton (Missão Julho)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #070B14; }
+    .kpi-green  { background: linear-gradient(145deg, rgba(16,185,129,0.16) 0%, rgba(15,23,42,0.85) 100%); border: 1px solid rgba(16,185,129,0.28); }
+    .kpi-blue   { background: linear-gradient(145deg, rgba(56,189,248,0.16) 0%, rgba(15,23,42,0.85) 100%); border: 1px solid rgba(56,189,248,0.28); }
+    .kpi-amber  { background: linear-gradient(145deg, rgba(245,158,11,0.16) 0%, rgba(15,23,42,0.85) 100%); border: 1px solid rgba(245,158,11,0.28); }
+    .kpi-purple { background: linear-gradient(145deg, rgba(168,85,247,0.16) 0%, rgba(15,23,42,0.85) 100%); border: 1px solid rgba(168,85,247,0.28); }
+    .glass-box  { background: #0E1525; border: 1px solid rgba(148,163,184,0.12); }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- SIDEBAR ESQUERDA -->
+  <aside class="w-full lg:w-64 bg-[#0A101D] border-b lg:border-b-0 lg:border-r border-slate-800/80 shrink-0 flex flex-col justify-between">
+    <div>
+      <div class="p-5 border-b border-slate-800/80 flex items-center justify-between lg:justify-start gap-3">
+        <div class="flex items-center gap-3">
+          <svg viewBox="0 0 64 64" class="w-9 h-9 shrink-0">
+            <path d="M12 27 L32 11 L52 27 V52 H12 V39" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 34 H17 C19 34 20 26 22.5 26 C25 26 25.5 42 28.5 42 C31.5 42 32 21 35 21 C38 21 38.5 43 41.5 43 C44 43 45 34 47.5 34 H57" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="font-display font-extrabold text-base tracking-wider text-white leading-none">KALMORA OS</div>
+            <div class="font-mono text-[10px] text-emerald-400 tracking-widest mt-1">MISSÃO JULHO</div>
+          </div>
+        </div>
+        <span id="save-status-mobile" class="lg:hidden font-mono text-[11px] px-2 py-1 rounded bg-emerald-500/15 text-emerald-400">💾 Salvo</span>
+      </div>
+
+      <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto whitespace-nowrap text-sm font-medium">
+        <button onclick="switchTab('inicio')" id="nav-inicio" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-left transition">
+          <span>⌂</span> <span>Início & Rotina</span>
+        </button>
+        <button onclick="switchTab('calendario')" id="nav-calendario" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left transition">
+          <span>📅</span> <span>Histórico de Dias</span>
+        </button>
+        <button onclick="switchTab('financas')" id="nav-financas" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left transition">
+          <span>$</span> <span>Caixa & Logzz/Hype</span>
+        </button>
+        <button onclick="switchTab('kalmora')" id="nav-kalmora" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left transition">
+          <span>◈</span> <span>Startup KALMORA</span>
+        </button>
+        <button onclick="switchTab('carreira')" id="nav-carreira" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left transition">
+          <span>🎓</span> <span>Supletivo, CNH C & NR-11</span>
+        </button>
+        <button onclick="switchTab('videos')" id="nav-videos" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left transition">
+          <span>▶</span> <span>Diário de Gravações</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="hidden lg:block p-3 space-y-3">
+      <!-- Backup & Banco em Disco -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/25 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] text-emerald-400 font-bold" id="save-status">💾 SALVO NO PC (JSON)</span>
+        </div>
+        <div class="text-[11px] text-slate-400 leading-snug">Arquivo físico: <code>MISSAO_JULHO/dados_everton.json</code></div>
+        <div class="flex gap-1.5 pt-1">
+          <button onclick="exportBackup()" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-[11px]">Baixar Backup</button>
+          <label class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-[11px] text-center cursor-pointer">
+            Restaurar
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Bolso 1 CLT -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1">
+        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span>BOLSO 1 (CASA CLT)</span>
+          <span class="text-emerald-400 font-bold">BLINDADO</span>
+        </div>
+        <div class="font-display font-extrabold text-lg text-white">R$ 3.089<span class="text-xs font-normal text-slate-400">/mês</span></div>
+        <div class="text-[11px] text-slate-400">R$ 2.659 + R$ 430 insalubridade.</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="flex-1 min-w-0 p-4 sm:p-7 space-y-6 max-w-7xl mx-auto w-full">
+
+    <!-- CABEÇALHO + NAVEGADOR DE DATA (DIA POR DIA SALVO!) -->
+    <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
+      <div>
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+            <span id="greeting-txt">Boa noite</span>, <span class="text-emerald-400">Everton!</span>
+          </h1>
+          <span id="day-mode-pill" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Turno 05h–14h40
+          </span>
+        </div>
+        <p class="text-slate-400 text-sm mt-1">
+          Cada dia fica gravado separado no seu computador. Navegue pelas datas quando quiser revisar.
+        </p>
+      </div>
+
+      <!-- Seletor de Dia Ativo + Streak -->
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Navegador de Dias -->
+        <div class="glass-box rounded-2xl p-1.5 flex items-center gap-1.5 text-xs">
+          <button onclick="shiftDate(-1)" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold" title="Dia anterior">←</button>
+          <input id="active-date-input" type="date" onchange="selectDate(this.value)" class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1 text-white font-mono text-xs" />
+          <button onclick="goToday()" id="btn-today" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold">Hoje</button>
+          <button onclick="shiftDate(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold" title="Próximo dia">→</button>
+        </div>
+
+        <!-- Sequência Real calculada pelos dias salvos -->
+        <div class="glass-box rounded-2xl px-4 py-2 flex items-center gap-3">
+          <div>
+            <div class="text-[10px] font-mono text-amber-400 font-bold">SEQUÊNCIA SALVA</div>
+            <div class="font-display font-extrabold text-base text-white">🔥 <span id="streak-val">0</span> dias</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FAIXA RÁPIDA DOS ÚLTIMOS 14 DIAS (CLIQUE EM QUALQUER DIA PARA VER O QUE FEZ NELE!) -->
+    <div class="glass-box rounded-2xl p-3.5 flex items-center justify-between gap-3 overflow-x-auto">
+      <span class="text-xs font-mono text-slate-400 shrink-0">ÚLTIMOS 14 DIAS SALVOS:</span>
+      <div id="mini-calendar-strip" class="flex items-center gap-1.5"></div>
+    </div>
+
+    <!-- 4 CARTÕES KPI PRINCIPAIS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="kpi-green rounded-2xl p-4 sm:p-5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold text-emerald-400" id="kpi-hab-title">HÁBITOS DO DIA</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-sm">✓</span>
+        </div>
+        <div class="font-display font-extrabold text-2xl sm:text-3xl text-white" id="kpi-habits-pct">0%</div>
+        <div class="text-xs text-slate-300" id="kpi-habits-sub">0 de 5 concluídos</div>
+      </div>
+
+      <div class="kpi-blue rounded-2xl p-4 sm:p-5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold text-sky-400">SONO DESTE DIA</span>
+          <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center font-bold text-sm">☾</span>
+        </div>
+        <div class="font-display font-extrabold text-2xl sm:text-3xl text-white" id="kpi-sleep-val">7h 00m</div>
+        <div class="text-xs text-sky-300" id="kpi-sleep-sub">Recolher moto até 19h30</div>
+      </div>
+
+      <div class="kpi-amber rounded-2xl p-4 sm:p-5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold text-amber-400" id="kpi-cash-label">CAIXA ACUMULADO</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-sm">$</span>
+        </div>
+        <div class="font-display font-extrabold text-2xl sm:text-3xl text-white" id="kpi-cash-val">R$ 0</div>
+        <div class="w-full h-1.5 bg-slate-900/80 rounded-full overflow-hidden">
+          <div id="kpi-cash-bar" class="h-full bg-amber-400 transition-all" style="width:0%"></div>
+        </div>
+        <div class="text-xs text-amber-200/90" id="kpi-cash-sub">Faltam R$ 2.000 p/ girar COD</div>
+      </div>
+
+      <div class="kpi-purple rounded-2xl p-4 sm:p-5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold text-purple-300">LOGZZ + KALMORA</span>
+          <span class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold text-sm">⚡</span>
+        </div>
+        <div class="font-display font-extrabold text-2xl sm:text-3xl text-white"><span id="kpi-cod-month">0</span> <span class="text-sm font-normal text-slate-300">entregas</span></div>
+        <div class="text-xs text-purple-200/90" id="kpi-kalmora-sub">0 aptos KALMORA (R$ 0/mês)</div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 1: INÍCIO & ROTINA ==================== -->
+    <div id="tab-inicio" class="tab-pane space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6">
+
+        <!-- MISSÃO DO DIA SELECIONADO -->
+        <div class="lg:col-span-7 glass-box rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-extrabold text-lg text-white">🎯 Missão do Dia (<span id="lbl-active-date" class="text-emerald-400">Hoje</span>)</h2>
+              <p class="text-xs text-slate-400">Escala salva para esta data:</p>
+            </div>
+            <div class="flex gap-1.5 text-xs">
+              <button onclick="setDayType('turno')" id="dt-turno" class="px-2.5 py-1.5 rounded-lg font-bold bg-emerald-500 text-slate-950">Turno 05h</button>
+              <button onclick="setDayType('folga')" id="dt-folga" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300">Folga Semana</button>
+              <button onclick="setDayType('domingo')" id="dt-domingo" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300">Domingo</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-emerald-400 font-bold">Progresso salvo nesta data</span>
+              <span id="task-counter" class="text-slate-300">0 de 5 tarefas</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+              <div id="task-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="task-list" class="space-y-2"></div>
+        </div>
+
+        <!-- CONTROLE DE SONO SALVO POR DATA -->
+        <div class="lg:col-span-5 glass-box rounded-3xl p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-extrabold text-lg text-white">☾ Sono & Segurança Moto</h2>
+              <span id="sleep-badge" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400">Seguro p/ Pilotar</span>
+            </div>
+
+            <div class="flex items-baseline justify-between bg-slate-950/70 p-4 rounded-2xl border border-slate-800/80">
+              <div>
+                <div class="text-xs text-slate-400">Horas dormidas em <span id="sleep-date-lbl">hoje</span></div>
+                <div class="font-display font-extrabold text-3xl text-white mt-0.5" id="sleep-big">7.0h</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="adjSleep(-0.5)" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-lg">-</button>
+                <button onclick="adjSleep(0.5)" class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 font-bold text-lg">+</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-2">
+                <span>Sono dos últimos 7 dias reais</span>
+                <span>Meta: ≥ 6.5h</span>
+              </div>
+              <div id="sleep-bars" class="grid grid-cols-7 gap-2 items-end h-20 pt-2 px-1"></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-200 leading-relaxed">
+            💡 Tudo o que você marca fica salvo automaticamente por data no arquivo <code>dados_everton.json</code> no seu computador.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LINHA INFERIOR: GRÁFICO + FECHAMENTO FINANCEIRO DO DIA SELECIONADO + ATALHOS -->
+      <div class="grid lg:grid-cols-12 gap-6">
+
+        <div class="lg:col-span-5 glass-box rounded-3xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-bold text-base text-white">📈 Curva de Acúmulo Diário</h3>
+              <p class="text-xs text-slate-400">Soma real dos dias registrados rumo a Julho</p>
+            </div>
+            <span class="font-mono text-xs font-bold text-emerald-400" id="total-saved-pill">R$ 0</span>
+          </div>
+          <div class="bg-slate-950/80 rounded-2xl p-3 border border-slate-800/80">
+            <canvas id="cashChart" width="380" height="130" class="w-full h-32"></canvas>
+          </div>
+        </div>
+
+        <!-- Fechamento Financeiro vinculado à data selecionada! -->
+        <div class="lg:col-span-4 glass-box rounded-3xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-white">💰 Caixa do Dia (<span id="fin-date-lbl" class="text-emerald-400">Hoje</span>)</h3>
+            <span id="fin-saved-tag" class="text-[11px] font-mono text-slate-400">Edite e salve</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div>
+              <label class="text-slate-400 block mb-1">Uber (R$)</label>
+              <input id="q-uber" type="number" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 font-mono text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Placas (R$)</label>
+              <input id="q-placas" type="number" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 font-mono text-white" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Logzz (Qtd)</label>
+              <input id="q-logzz" type="number" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 font-mono text-white" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+            <input id="q-moto-chk" type="checkbox" checked class="accent-emerald-500" />
+            <span>Descontar R$ 50 da caixinha da Moto neste dia</span>
+          </label>
+          <button onclick="saveDayFinance()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm transition">
+            💾 Salvar Caixa Deste Dia
+          </button>
+        </div>
+
+        <div class="lg:col-span-3 glass-box rounded-3xl p-6 flex flex-col justify-between space-y-3">
+          <h3 class="font-display font-bold text-base text-white">⚡ Atalhos & Backup</h3>
+          <div class="grid grid-cols-1 gap-2 text-xs font-semibold">
+            <a href="../KALMORA_ADMIN/" target="_blank" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 transition">
+              <span>🛡️ Admin Cloud KALMORA (Zero-Trust)</span><span class="font-bold">→</span>
+            </a>
+            <a href="../KALMORA_SITE/" target="_blank" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 transition">
+              <span>🌐 Site Oficial KALMORA</span><span class="text-emerald-400">→</span>
+            </a>
+            <a href="../KALMORA_MONTAGEM/checklist_montagem_kalmora.html" target="_blank" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 transition">
+              <span>🔧 Manual 3D Sensor LEGO</span><span class="text-sky-400">→</span>
+            </a>
+            <button onclick="switchTab('calendario')" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 transition text-left">
+              <span>📅 Ver Todos os Dias Salvos</span><span class="text-amber-400">→</span>
+            </button>
+            <button onclick="exportBackup()" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-500/30 text-emerald-300 transition text-left">
+              <span>⬇️ Baixar Cópia Backup (.json)</span><span>💾</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== ABA NOVA: HISTÓRICO DE DIAS (CALENDÁRIO COMPLETO) ==================== -->
+    <div id="tab-calendario" class="tab-pane hidden space-y-6">
+      <div class="glass-box rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="font-display font-extrabold text-xl text-white">📅 Histórico Completo Dia por Dia</h2>
+            <p class="text-xs text-slate-400">Clique em qualquer dia abaixo para abrir e revisar os hábitos, sono e caixa daquela data.</p>
+          </div>
+          <span class="text-xs font-mono text-emerald-400">Salvo em MISSAO_JULHO/dados_everton.json</span>
+        </div>
+        <div id="calendar-history-list" class="space-y-2.5 text-xs font-mono"></div>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 2: CAIXA & LOGZZ/HYPE ==================== -->
+    <div id="tab-financas" class="tab-pane hidden space-y-6">
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="glass-box rounded-2xl p-5">
+          <div class="text-xs font-mono text-amber-400">CAIXINHA DA MOTO SEPARADA</div>
+          <div class="font-display font-extrabold text-2xl text-white mt-1"><span id="moto-fund">R$ 0</span> <span class="text-xs font-normal text-slate-400">/ R$ 800 parcela</span></div>
+          <p class="text-xs text-slate-400 mt-1">Soma real dos R$ 50 separados nos dias trabalhados.</p>
+        </div>
+        <div class="glass-box rounded-2xl p-5">
+          <div class="text-xs font-mono text-emerald-400">PLAQUINHAS GOOGLE VENDIDAS</div>
+          <div class="font-display font-extrabold text-2xl text-white mt-1" id="plaque-tot">R$ 0</div>
+          <p class="text-xs text-slate-400 mt-1">100% lucro limpo pro Caixa Semente de R$ 2.000.</p>
+        </div>
+        <div class="glass-box rounded-2xl p-5">
+          <div class="text-xs font-mono text-purple-400">CALCULADORA EFETIVIDADE LOGZZ</div>
+          <div class="flex items-center gap-2 mt-2 text-xs">
+            <input id="ef-ag" type="number" placeholder="Agendados" oninput="calcEf()" class="w-24 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+            <input id="ef-pg" type="number" placeholder="Pagos" oninput="calcEf()" class="w-24 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+            <span id="ef-res" class="font-mono font-bold text-emerald-400">--%</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Meta com áudio da esposa às 08h30: &gt; 75% pagos.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 3: STARTUP KALMORA ==================== -->
+    <div id="tab-kalmora" class="tab-pane hidden space-y-6">
+      <div class="glass-box rounded-3xl p-6 grid md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-7 space-y-3">
+          <span class="font-mono text-xs text-emerald-400 font-bold">META ATÉ JULHO: 35 A 40 SENSORES ATIVOS</span>
+          <h2 class="font-display font-extrabold text-2xl text-white">Renda Passiva para a Licença-Paternidade</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Cada apartamento instalado soma ~<strong>R$ 200 de lucro limpo do aparelho</strong> no caixa + ~<strong>R$ 65/mês recorrentes</strong> todo mês.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="addKalmoraUnit(1)" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm">+ 1 Sensor Vendido (+R$ 200)</button>
+            <button onclick="addKalmoraUnit(3)" class="px-4 py-2.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold text-xs sm:text-sm">+ Kit Piloto 3 Aptos (+R$ 600)</button>
+            <button onclick="addKalmoraUnit(-1)" class="px-3 py-2.5 rounded-xl bg-slate-800 text-slate-400 text-xs">-1</button>
+          </div>
+        </div>
+        <div class="md:col-span-5 bg-slate-950 rounded-2xl p-5 border border-slate-800 space-y-2 text-center">
+          <div class="text-xs font-mono text-slate-400">CARTEIRA ATIVA KALMORA</div>
+          <div class="font-display font-extrabold text-4xl text-emerald-400"><span id="kal-big-q">0</span> <span class="text-base font-normal text-slate-400">imóveis</span></div>
+          <div class="text-sm font-mono text-white pt-1">Recorrência Mensal Limpa: <strong id="kal-big-mrr" class="text-emerald-400">R$ 0,00</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 4: SUPLETIVO, CNH C & NR-11 ==================== -->
+    <div id="tab-carreira" class="tab-pane hidden space-y-6">
+      <div class="glass-box rounded-3xl p-6 space-y-4">
+        <h2 class="font-display font-extrabold text-xl text-white">🎓 Blindagem Tripla de Currículo (Janeiro a Abril)</h2>
+        <div id="career-checks" class="grid md:grid-cols-3 gap-4 text-xs sm:text-sm"></div>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 5: DIÁRIO DE GRAVAÇÕES & ESTRATÉGIA DE CONTEÚDO ==================== -->
+    <div id="tab-videos" class="tab-pane hidden space-y-6">
+
+      <!-- 1. O RUMO ESTRATÉGICO (BÚSSOLA FIXA PARA LEMBRAR TODA VEZ) -->
+      <div class="glass-box rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <span class="font-mono text-xs text-emerald-400 font-bold uppercase tracking-wider">Estratégia "Build in Public" • 62 Segundos</span>
+            <h2 class="font-display font-extrabold text-xl text-white mt-0.5">🧭 O Rumo do Nosso Conteúdo (Por Que e Como Gravar)</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Postar às 20h45: TikTok + Reels + Shorts
+          </span>
+        </div>
+
+        <!-- Frase Fixa da Série / Bio -->
+        <div class="p-4 rounded-2xl bg-emerald-950/35 border border-emerald-500/30 text-xs sm:text-sm">
+          <div class="font-mono text-[11px] text-emerald-400 font-bold mb-1">FRASE FIXA DA BIO & TEMA DA SÉRIE (EFEITO NETFLIX):</div>
+          <p class="text-white font-semibold leading-relaxed">
+            "Dia [X] de 200: Pai trabalhador (CLT das 5h da manhã) levantando o fundo do meu filho que nasce em Julho e construindo minha própria startup de tecnologia (KALMORA) do zero no Brasil."
+          </p>
+        </div>
+
+        <!-- Os 4 Motores de Dinheiro + Molde de 62 Segundos -->
+        <div class="grid lg:grid-cols-12 gap-5">
+          <!-- Coluna Esquerda: Molde Cronometrado de 62s -->
+          <div class="lg:col-span-7 bg-slate-950/80 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-sm text-white">⏱️ Molde Fixo de Todo Vídeo (1min02s = Monetiza no TikTok)</span>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-900 border-l-4 border-emerald-400">
+                <strong class="text-emerald-400">00s a 05s • O Gancho Fixo:</strong> "Dia [X] de 200 levantando o caixa do meu filho que nasce em Julho e construindo minha startup do zero, trabalhando CLT às 5h da manhã."
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900 border-l-4 border-sky-400">
+                <strong class="text-sky-400">05s a 25s • A Verdade da Rua Hoje:</strong> 1 micro-vitória ou 1 perrengue real vencido (chuva na moto, "nãos" nas plaquinhas, aula da CNH C na folga). Verdade prende 5x mais que perfeição.
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900 border-l-4 border-amber-400">
+                <strong class="text-amber-400">25s a 50s • A Pílula de Inteligência:</strong> 1 jogada prática (o áudio das 08h30 da esposa na Logzz, 1 lição de <em>Hábitos Atômicos</em> no almoço, ou o sensor <strong>KALMORA</strong> medindo decibéis/fumaça na mesa).
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900 border-l-4 border-purple-400">
+                <strong class="text-purple-400">50s a 62s • O Placar Transparente:</strong> 4 segundos filmando este painel atualizando o caixa líquido do dia + "Segue aí pra acompanhar o Dia [X+1] amanhã!"
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Onde Entra Dinheiro + 2 Regras de Blindagem -->
+          <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+              <div class="font-display font-bold text-sm text-white mb-1">💰 Os 4 Objetivos Financeiros dos Vídeos:</div>
+              <p class="text-slate-300"><strong>1. Clientes KALMORA de graça:</strong> Donos de Airbnb e administradoras vendo você construir o sensor e pedindo no Direct.</p>
+              <p class="text-slate-300"><strong>2. Plaquinhas + Bio:</strong> Comerciantes pedindo plaquinha Google por Correio + link afiliado do livro/equipamentos.</p>
+              <p class="text-slate-300"><strong>3. Monetização (62s+):</strong> Mesmo vídeo nas 3 redes (TikTok paga em dólar vídeos &gt; 1 min).</p>
+              <p class="text-slate-300"><strong>4. Portas Abertas:</strong> Networking com grandes gestores, síndicos e investidores.</p>
+            </div>
+
+            <div class="bg-red-950/35 border border-red-500/35 rounded-2xl p-4 space-y-2 text-xs">
+              <div class="font-mono font-bold text-red-400 uppercase">🛡️ 2 Regras de Blindagem (O que NUNCA mostrar):</div>
+              <p class="text-red-100/90"><strong>1. Proteja o CLT:</strong> Nunca grave dentro da empresa das 5h, nem mostre uniforme/crachá/nome do trabalho.</p>
+              <p class="text-red-100/90"><strong>2. Esconda o produto do COD, mostre a KALMORA:</strong> Mostre os números da Logzz sem revelar qual é o produto físico (evita cópia). Já a <strong>KALMORA</strong>, mostre com nome e logo!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. BANCO DE IDEIAS PRÓPRIAS DO EVERTON (SALVA NO DISCO!) -->
+      <div class="glass-box rounded-3xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-white">💡 Suas Ideias de Vídeos (Anote aqui para não esquecer!)</h3>
+            <p class="text-xs text-slate-400">Fica gravado direto no seu arquivo <code>dados_everton.json</code> no computador.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="new-idea-title" type="text" placeholder="Título curto (ex: Dia 09 - Testando fumaça no sensor)" class="sm:w-1/3 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white" />
+          <input id="new-idea-desc" type="text" placeholder="O que mostrar/falar no vídeo..." onkeydown="if(event.key==='Enter')addCustomVideo()" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white" />
+          <button onclick="addCustomVideo()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shrink-0 transition">
+            + Salvar Ideia
+          </button>
+        </div>
+
+        <div id="custom-video-list" class="grid md:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+      </div>
+
+      <!-- 3. ROTEIROS BASE DOS PRIMEIROS 8 EPISÓDIOS -->
+      <div class="glass-box rounded-3xl p-6 space-y-4">
+        <h3 class="font-display font-extrabold text-lg text-white">🎬 Roteiros Base — Primeiros 8 Episódios Prontos</h3>
+        <div id="video-list" class="grid md:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL DE DESBLOQUEIO NUVEM (Protege suas finanças pessoais na URL pública da Vercel) -->
+  <div id="cloud-lock" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/30 rounded-3xl p-7 w-full max-w-sm space-y-4 shadow-2xl">
+      <div class="font-display font-extrabold text-lg text-white">🔐 Cofre Nuvem • Missão Julho</div>
+      <p class="text-xs text-slate-400">Seus dados agora sincronizam no banco Supabase em nuvem. Confirme sua Senha Mestra para acessar de qualquer celular ou PC:</p>
+      <input id="cl-user" type="text" value="everton ribeiro" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white" />
+      <input id="cl-pass" type="password" placeholder="Sua Senha Mestra (ex: kalmora2026)" onkeydown="if(event.key==='Enter')unlockCloudMissao()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white" />
+      <div id="cl-err" class="hidden text-xs text-red-400 font-semibold"></div>
+      <button type="button" onclick="unlockCloudMissao()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs">Desbloquear & Sincronizar Nuvem →</button>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY = 'kalmora_os_everton_v2_daily';
+
+    const TASKS_BY_MODE = {
+      turno: [
+        ['t1', '📖 Ler 15 páginas de Hábitos Atômicos no intervalo do almoço'],
+        ['t2', '📲 Esposa enviou áudio das 08h30 confirmando entregas Logzz/Hype do dia'],
+        ['t3', '🏍️ Tarde focada (Meta R$ 50 moto + oferecer 3 Plaquinhas Google ou visita KALMORA)'],
+        ['t4', '🛑 Recolher moto até 19h30 + 30 min de estudo do Supletivo EAD'],
+        ['t5', '🎬 Postar vídeo de 45s da correria + Dormir até 21h30']
+      ],
+      folga: [
+        ['f1', '🚛 Manhã comercial: Aula prática de caminhão (CNH C) ou exame Detran'],
+        ['f2', '🏢 Tarde comercial: Visitar 3 Administradoras/Síndicos de moto (Piloto KALMORA)'],
+        ['f3', '🤖 Revisar campanhas e teto do Agente de IA da Logzz/Hype'],
+        ['f4', '🎓 Adiantar 1 módulo inteiro do Supletivo EAD'],
+        ['f5', '🎬 Gravar bastidor da Folga Produtiva + Dormir até 21h30']
+      ],
+      domingo: [
+        ['d1', '❤️ Manhã off: Descansar o corpo e curtir a esposa e preparação do bebê'],
+        ['d2', '🔧 2h tranquilas na mesa: Montar / calibrar sensores KALMORA'],
+        ['d3', '📊 Fechar balanço semanal do Caixa da Família'],
+        ['d4', '📋 Planejar rota e metas da segunda-feira (Zero moto na rua à noite)'],
+        ['d5', '☾ Dormir cedo para iniciar o turno das 05h 100% recuperado']
+      ]
+    };
+
+    const CAREER_STEPS = [
+      ['cr1', 'Ensino Médio (Jan–Mar)', 'Conferir registro SISTEC/MEC e matricular no Supletivo EAD (máx. 3 meses)'],
+      ['cr2', 'Ensino Médio (Jan–Mar)', 'Concluir 50% das provas das matérias estudando 30 min/noite'],
+      ['cr3', 'Ensino Médio (Março)', 'Pegar Certificado de Conclusão do Ensino Médio!'],
+      ['cr4', 'CNH Categoria C (Fev)', 'Fazer Exame Toxicológico (~R$ 130) e abrir adição Cat. C no Detran'],
+      ['cr5', 'CNH Categoria C (Mar)', 'Concluir as 20 aulas práticas de caminhão usando a folga da semana'],
+      ['cr6', 'CNH Categoria C (Abr)', 'Aprovação no Exame Prático de Caminhão — CNH C na mão!'],
+      ['cr7', 'Empilhadeira NR-11 (Abr)', 'Inscrição no SEST SENAT (gratuito p/ transporte) ou SENAI'],
+      ['cr8', 'Empilhadeira NR-11 (Abr)', 'Concluir aula prática de 16h/24h e pegar carteira NR-11!'],
+      ['cr9', 'Currículo Blindado', 'Atualizar LinkedIn/Currículo: Ensino Médio + CNH C + NR-11']
+    ];
+
+    const VIDEOS = [
+      ['v1', 'Dia 01 — O Compromisso', '"Meu filho nasce em Julho. Acordo de madrugada pro CLT e tenho 200 dias pra levantar o fundo dele e minha própria startup do zero."'],
+      ['v2', 'Dia 02 — A Moto de R$ 800/mês', '"Assumi R$ 800 por mês nessa moto. Muita gente vê dívida, eu vejo ferramenta: os primeiros R$ 50 pagam ela, o resto constrói nosso futuro."'],
+      ['v3', 'Dia 03 — Almoço + Hábitos Atômicos', '"Enquanto todo mundo rola feed no almoço, são 15 páginas por dia. Enquanto estou no turno, minha esposa toca nosso comercial em casa."'],
+      ['v4', 'Dia 04 — Transformando Plástico em Pix', '"Tinha essas plaquinhas de avaliação Google paradas em casa. Coloquei 3 na mochila hoje pra levantar os primeiros R$ 2.000 de caixa."'],
+      ['v5', 'Dia 05 — Como Funciona Nossa Dupla no COD', '"Eu configuro as campanhas com IA, minha esposa confirma os pedidos às 8h30 e os motoboys entregam nas capitais."'],
+      ['v6', 'Dia 06 — Sem Vergonha de Recomeçar os Estudos', '"Decidi terminar o Ensino Médio rápido agora em janeiro, tirar CNH C e Empilhadeira enquanto construo minha empresa de tecnologia."'],
+      ['v7', 'Dia 07 — Chegaram as Peças da KALMORA', '"Com o dinheiro suado da rua, chegaram as peças do 1º protótipo do sensor inteligente anti-festa pra Airbnb que estamos criando no Brasil!"'],
+      ['v8', 'Dia 08 — Fechamento Real da Semana 1', '"Abrindo o nosso painel Missão Julho às 20h30: olha quanto sobrou limpo na semana 1 já descontando a moto."']
+    ];
+
+    function isoLocal(d) {
+      const yr = d.getFullYear();
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const da = String(d.getDate()).padStart(2, '0');
+      return `${yr}-${mo}-${da}`;
+    }
+
+    function fmtBR(iso) {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    let activeDate = isoLocal(new Date());
+
+    // Banco estruturado DIA POR DIA!
+    let db = {
+      version: 2,
+      kalmoraUnits: 0,
+      careerDone: {},
+      videosDone: {},
+      customVideos: [],
+      days: {} // chave "YYYY-MM-DD": { dayType, tasks:{}, sleep:7.0, fin:{ uber:0, placas:0, logzz:0, moto:true, saved:false } }
+    };
+
+    function ensureDay(iso) {
+      if (!db.days[iso]) {
+        const dtObj = new Date(iso + 'T12:00:00');
+        const isSun = dtObj.getDay() === 0;
+        db.days[iso] = {
+          dayType: isSun ? 'domingo' : 'turno',
+          tasks: {},
+          sleep: 7.0,
+          fin: { uber: 0, placas: 0, logzz: 0, moto: !isSun, saved: false }
+        };
+      }
+      return db.days[iso];
+    }
+
+    let CLOUD_SID = '';
+    try { CLOUD_SID = localStorage.getItem('kalmora_sid') || ''; } catch (e) {}
+
+    function cloudHeaders(extra = {}) {
+      const h = Object.assign({}, extra);
+      if (CLOUD_SID) h['Authorization'] = 'Bearer ' + CLOUD_SID;
+      return h;
+    }
+
+    async function unlockCloudMissao() {
+      const u = (document.getElementById('cl-user').value || 'everton ribeiro').trim();
+      const p = document.getElementById('cl-pass').value || '';
+      const err = document.getElementById('cl-err');
+      err.classList.add('hidden');
+      const r = await fetch('/api/kalmora/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u, password: p })
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        err.textContent = d.error || 'Senha incorreta.';
+        err.classList.remove('hidden');
+        return;
+      }
+      CLOUD_SID = d.session_token || '';
+      try { localStorage.setItem('kalmora_sid', CLOUD_SID); localStorage.setItem('kalmora_csrf', d.csrf_token || ''); } catch (e) {}
+      document.getElementById('cloud-lock').classList.add('hidden');
+      initLoad();
+    }
+
+    // Carrega do banco em nuvem Supabase (ou disco local), com espelho no localStorage
+    async function initLoad() {
+      try {
+        const loc = localStorage.getItem(STORE_KEY);
+        if (loc) db = Object.assign(db, JSON.parse(loc));
+      } catch (e) {}
+
+      try {
+        const r = await fetch('/api/dados', { headers: cloudHeaders() });
+        if (r.status === 401 && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          document.getElementById('cloud-lock').classList.remove('hidden');
+          setSaveBadge(false);
+        } else if (r.ok) {
+          const disk = await r.json();
+          if (disk && disk.version === 2) {
+            db = Object.assign(db, disk);
+            try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+          } else if (Object.keys(db.days).length > 0) {
+            await syncToDisk();
+          }
+          setSaveBadge(true);
+        }
+      } catch (e) {
+        setSaveBadge(false);
+      }
+      ensureDay(activeDate);
+      loadFinanceInputsForActiveDate();
+      render();
+    }
+
+    function setSaveBadge(diskOk) {
+      const isCloud = location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+      const el = document.getElementById('save-status');
+      const mob = document.getElementById('save-status-mobile');
+      if (diskOk) {
+        if (el) el.textContent = isCloud ? '☁️ SALVO NO SUPABASE CLOUD' : '💾 SALVO NO PC (JSON)';
+        if (mob) mob.textContent = isCloud ? '☁️ Nuvem OK' : '💾 Salvo no PC';
+      } else {
+        if (el) el.textContent = '💾 SALVO NO NAVEGADOR';
+        if (mob) mob.textContent = '💾 Navegador';
+      }
+    }
+
+    async function syncToDisk() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+      try {
+        const r = await fetch('/api/dados', {
+          method: 'POST',
+          headers: cloudHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(db)
+        });
+        setSaveBadge(r.ok);
+      } catch (e) {
+        setSaveBadge(false);
+      }
+    }
+
+    function save() {
+      syncToDisk();
+      render();
+    }
+
+    function brl(n) { return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+
+    // Navegação de datas
+    function selectDate(iso) {
+      if (!iso) return;
+      activeDate = iso;
+      ensureDay(activeDate);
+      loadFinanceInputsForActiveDate();
+      render();
+    }
+
+    function shiftDate(deltaDays) {
+      const d = new Date(activeDate + 'T12:00:00');
+      d.setDate(d.getDate() + deltaDays);
+      selectDate(isoLocal(d));
+    }
+
+    function goToday() {
+      selectDate(isoLocal(new Date()));
+    }
+
+    function loadFinanceInputsForActiveDate() {
+      const rec = ensureDay(activeDate);
+      document.getElementById('q-uber').value = rec.fin.uber || 0;
+      document.getElementById('q-placas').value = rec.fin.placas || 0;
+      document.getElementById('q-logzz').value = rec.fin.logzz || 0;
+      document.getElementById('q-moto-chk').checked = rec.fin.moto !== false;
+    }
+
+    function setDayType(dt) {
+      ensureDay(activeDate).dayType = dt;
+      save();
+    }
+
+    function toggleTask(id) {
+      const rec = ensureDay(activeDate);
+      rec.tasks[id] = !rec.tasks[id];
+      save();
+    }
+
+    function adjSleep(delta) {
+      const rec = ensureDay(activeDate);
+      rec.sleep = Math.max(3.5, Math.min(10.5, (rec.sleep || 7.0) + delta));
+      save();
+    }
+
+    function saveDayFinance() {
+      const rec = ensureDay(activeDate);
+      rec.fin = {
+        uber: parseFloat(document.getElementById('q-uber').value || 0),
+        placas: parseFloat(document.getElementById('q-placas').value || 0),
+        logzz: parseInt(document.getElementById('q-logzz').value || 0, 10),
+        moto: document.getElementById('q-moto-chk').checked,
+        saved: true
+      };
+      const tag = document.getElementById('fin-saved-tag');
+      tag.textContent = '✓ Salvo!';
+      tag.className = 'text-[11px] font-mono text-emerald-400 font-bold';
+      setTimeout(() => { tag.textContent = 'Salvo no disco'; }, 2000);
+      save();
+    }
+
+    function addKalmoraUnit(q) {
+      db.kalmoraUnits = Math.max(0, (db.kalmoraUnits || 0) + q);
+      save();
+    }
+
+    function addCustomVideo() {
+      const tEl = document.getElementById('new-idea-title');
+      const dEl = document.getElementById('new-idea-desc');
+      const title = (tEl.value || '').trim();
+      const desc = (dEl.value || '').trim();
+      if (!title && !desc) return;
+      if (!Array.isArray(db.customVideos)) db.customVideos = [];
+      db.customVideos.unshift({
+        id: 'cv_' + Date.now(),
+        title: title || 'Ideia de Vídeo',
+        desc: desc || 'Gravar em 62 segundos usando o molde de 4 blocos.',
+        done: false
+      });
+      tEl.value = '';
+      dEl.value = '';
+      save();
+    }
+
+    function toggleCustomVideo(id) {
+      if (!Array.isArray(db.customVideos)) return;
+      const item = db.customVideos.find(v => v.id === id);
+      if (item) { item.done = !item.done; save(); }
+    }
+
+    function deleteCustomVideo(id) {
+      if (!Array.isArray(db.customVideos)) return;
+      db.customVideos = db.customVideos.filter(v => v.id !== id);
+      save();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_missao_julho_${isoLocal(new Date())}.json`;
+      a.click();
+    }
+
+    function importBackup(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.days) {
+            db = parsed;
+            ensureDay(activeDate);
+            loadFinanceInputsForActiveDate();
+            save();
+            alert('Backup restaurado e salvo no computador com sucesso!');
+          }
+        } catch (e) {
+          alert('Arquivo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function calcEf() {
+      const ag = parseFloat(document.getElementById('ef-ag').value || 0);
+      const pg = parseFloat(document.getElementById('ef-pg').value || 0);
+      document.getElementById('ef-res').textContent = ag > 0 ? Math.round((pg / ag) * 100) + '%' : '--%';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.className = 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/60 text-left transition';
+      });
+      document.getElementById('nav-' + tab).className = 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-left transition';
+      if (tab === 'inicio') drawCashChart();
+    }
+
+    // Calcula totais somando TODOS os dias salvos no banco!
+    function computeTotals() {
+      const sortedDates = Object.keys(db.days).sort();
+      let netCash = (db.kalmoraUnits || 0) * 200;
+      let motoBox = 0;
+      let plaqueCash = 0;
+      let codDeliveries = 0;
+      const curve = [0];
+
+      sortedDates.forEach(iso => {
+        const d = db.days[iso];
+        if (d.fin && (d.fin.saved || d.fin.uber > 0 || d.fin.placas > 0 || d.fin.logzz > 0)) {
+          const m = d.fin.moto ? 50 : 0;
+          const dayNet = (d.fin.uber || 0) + (d.fin.placas || 0) + ((d.fin.logzz || 0) * 40) - m;
+          netCash += dayNet;
+          motoBox += m;
+          plaqueCash += (d.fin.placas || 0);
+          codDeliveries += (d.fin.logzz || 0);
+          curve.push(Math.max(0, netCash));
+        }
+      });
+
+      // Calcula Streak Real (dias consecutivos até hoje com >= 3 hábitos feitos)
+      let streak = 0;
+      const cursor = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = isoLocal(cursor);
+        const rec = db.days[key];
+        const done = rec ? TASKS_BY_MODE[rec.dayType || 'turno'].filter(([id]) => !!rec.tasks[id]).length : 0;
+        if (done >= 3) {
+          streak++;
+        } else if (i > 0) {
+          break;
+        }
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      return { netCash, motoBox, plaqueCash, codDeliveries, curve, streak };
+    }
+
+    function drawCashChart(curveData) {
+      const c = document.getElementById('cashChart');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const arr = (curveData && curveData.length > 1) ? curveData : [0, 0];
+      const maxV = Math.max(2000, ...arr);
+      const pad = 14, w = c.width - pad * 2, h = c.height - pad * 2;
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      for (let i = 0; i <= 3; i++) {
+        const y = pad + (h / 3) * i;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(c.width - pad, y); ctx.stroke();
+      }
+
+      const pts = arr.map((v, idx) => ({
+        x: pad + (idx / (arr.length - 1)) * w,
+        y: pad + h - (Math.max(0, v) / maxV) * h
+      }));
+
+      const grad = ctx.createLinearGradient(0, pad, 0, c.height);
+      grad.addColorStop(0, 'rgba(16, 185, 129, 0.38)');
+      grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pad + h);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(pts[pts.length - 1].x, pad + h);
+      ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.strokeStyle = '#10B981'; ctx.lineWidth = 3; ctx.stroke();
+      pts.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fillStyle = '#34D399'; ctx.fill(); });
+    }
+
+    function render() {
+      const hNow = new Date().getHours();
+      document.getElementById('greeting-txt').textContent = hNow < 12 ? 'Bom dia' : (hNow < 18 ? 'Boa tarde' : 'Boa noite');
+      document.getElementById('active-date-input').value = activeDate;
+
+      const todayIso = isoLocal(new Date());
+      const isToday = activeDate === todayIso;
+      const dateLabel = isToday ? `Hoje • ${fmtBR(activeDate)}` : fmtBR(activeDate);
+
+      document.getElementById('lbl-active-date').textContent = dateLabel;
+      document.getElementById('sleep-date-lbl').textContent = isToday ? 'hoje' : fmtBR(activeDate);
+      document.getElementById('fin-date-lbl').textContent = isToday ? 'Hoje' : fmtBR(activeDate).slice(0, 5);
+
+      const rec = ensureDay(activeDate);
+      const totals = computeTotals();
+
+      document.getElementById('streak-val').textContent = totals.streak;
+
+      // Faixa clicável dos últimos 14 dias
+      const stripDays = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const k = isoLocal(d);
+        const r = db.days[k];
+        const done = r ? TASKS_BY_MODE[r.dayType || 'turno'].filter(([id]) => !!r.tasks[id]).length : 0;
+        let bg = 'bg-slate-900 border-slate-800 text-slate-400';
+        if (done >= 4) bg = 'bg-emerald-500/25 border-emerald-500/50 text-emerald-300';
+        else if (done >= 1) bg = 'bg-amber-500/20 border-amber-500/40 text-amber-300';
+        const sel = (k === activeDate) ? 'ring-2 ring-emerald-400 font-extrabold' : '';
+        stripDays.push(`<button onclick="selectDate('${k}')" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-mono transition ${bg} ${sel}" title="${fmtBR(k)}: ${done}/5 hábitos">${k.slice(8,10)}/${k.slice(5,7)}</button>`);
+      }
+      document.getElementById('mini-calendar-strip').innerHTML = stripDays.join('');
+
+      // Escala do dia selecionado
+      const modeNames = { turno: 'Turno 05h–14h40', folga: 'Folga Útil (CNH C + KALMORA)', domingo: 'Domingo (Família + Bancada)' };
+      document.getElementById('day-mode-pill').textContent = modeNames[rec.dayType];
+      ['turno', 'folga', 'domingo'].forEach(m => {
+        document.getElementById('dt-' + m).className = (m === rec.dayType)
+          ? 'px-2.5 py-1.5 rounded-lg font-bold bg-emerald-500 text-slate-950 transition'
+          : 'px-2.5 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+
+      // Tarefas do dia selecionado
+      const curTasks = TASKS_BY_MODE[rec.dayType];
+      let doneCount = 0;
+      document.getElementById('task-list').innerHTML = curTasks.map(([id, txt]) => {
+        const ok = !!rec.tasks[id];
+        if (ok) doneCount++;
+        return `
+          <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/75 border border-slate-800/80 hover:border-slate-700 cursor-pointer transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" ${ok ? 'checked' : ''} onchange="toggleTask('${id}')" class="w-4 h-4 accent-emerald-500 shrink-0" />
+              <span class="text-xs sm:text-sm ${ok ? 'line-through text-slate-500' : 'text-slate-200'} truncate">${txt}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${ok ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">
+              ${ok ? 'Concluído' : 'Pendente'}
+            </span>
+          </label>`;
+      }).join('');
+
+      const pct = Math.round((doneCount / curTasks.length) * 100);
+      document.getElementById('task-counter').textContent = `${doneCount} de ${curTasks.length} tarefas`;
+      document.getElementById('task-bar').style.width = pct + '%';
+      document.getElementById('kpi-habits-pct').textContent = pct + '%';
+      document.getElementById('kpi-habits-sub').textContent = `${doneCount}/${curTasks.length} em ${fmtBR(activeDate).slice(0,5)}`;
+
+      // Sono do dia selecionado + barras dos 7 dias anteriores a activeDate
+      const sl = rec.sleep || 7.0;
+      document.getElementById('kpi-sleep-val').textContent = `${Math.floor(sl)}h ${(sl % 1) ? '30m' : '00m'}`;
+      document.getElementById('sleep-big').textContent = `${sl.toFixed(1)}h`;
+      const safe = sl >= 6.5;
+      document.getElementById('sleep-badge').textContent = safe ? '✓ Seguro p/ Pilotar' : '⚠️ Pouco Sono!';
+      document.getElementById('sleep-badge').className = safe
+        ? 'px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400'
+        : 'px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-red-500/20 text-red-400';
+
+      const barsHtml = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(activeDate + 'T12:00:00');
+        d.setDate(d.getDate() - i);
+        const k = isoLocal(d);
+        const sv = db.days[k] ? (db.days[k].sleep || 7.0) : 7.0;
+        const hp = Math.min(100, Math.round((sv / 9.5) * 100));
+        const col = sv >= 6.5 ? 'bg-sky-400' : 'bg-red-400';
+        barsHtml.push(`<div class="flex flex-col items-center gap-1 h-full justify-end">
+          <div class="w-full rounded-t-md ${col}" style="height:${hp}%" title="${fmtBR(k)}: ${sv}h"></div>
+          <span class="text-[10px] font-mono text-slate-500">${k.slice(8,10)}</span>
+        </div>`);
+      }
+      document.getElementById('sleep-bars').innerHTML = barsHtml.join('');
+
+      // Totais Financeiros Acumulados
+      if (totals.netCash < 2000) {
+        const p2k = Math.max(0, Math.round((totals.netCash / 2000) * 100));
+        document.getElementById('kpi-cash-label').textContent = 'FASE 1: CAIXA 2K';
+        document.getElementById('kpi-cash-val').textContent = brl(totals.netCash);
+        document.getElementById('kpi-cash-bar').style.width = p2k + '%';
+        document.getElementById('kpi-cash-sub').textContent = `Faltam ${brl(2000 - totals.netCash)} p/ girar COD`;
+      } else {
+        const p45 = Math.min(100, Math.round((totals.netCash / 45000) * 100));
+        document.getElementById('kpi-cash-label').textContent = 'FUNDO JULHO (45K)';
+        document.getElementById('kpi-cash-val').textContent = brl(totals.netCash);
+        document.getElementById('kpi-cash-bar').style.width = p45 + '%';
+        document.getElementById('kpi-cash-sub').textContent = '✓ Caixa 2K batido! Rumo a Julho!';
+      }
+
+      document.getElementById('total-saved-pill').textContent = brl(totals.netCash);
+      document.getElementById('kpi-cod-month').textContent = totals.codDeliveries;
+      const mrr = (db.kalmoraUnits || 0) * 65;
+      document.getElementById('kpi-kalmora-sub').textContent = `${db.kalmoraUnits || 0} aptos KALMORA (${brl(mrr)}/mês)`;
+      document.getElementById('kal-big-q').textContent = db.kalmoraUnits || 0;
+      document.getElementById('kal-big-mrr').textContent = brl(mrr);
+      document.getElementById('moto-fund').textContent = brl(totals.motoBox);
+      document.getElementById('plaque-tot').textContent = brl(totals.plaqueCash);
+
+      // Aba Histórico Completo de Dias
+      const allKeys = Object.keys(db.days).sort().reverse();
+      document.getElementById('calendar-history-list').innerHTML = allKeys.map(k => {
+        const r = db.days[k];
+        const done = TASKS_BY_MODE[r.dayType || 'turno'].filter(([id]) => !!r.tasks[id]).length;
+        const m = (r.fin && r.fin.moto) ? 50 : 0;
+        const hasFin = r.fin && (r.fin.saved || r.fin.uber > 0 || r.fin.placas > 0 || r.fin.logzz > 0);
+        const liq = hasFin ? ((r.fin.uber || 0) + (r.fin.placas || 0) + ((r.fin.logzz || 0) * 40) - m) : 0;
+        return `<div onclick="selectDate('${k}');switchTab('inicio');" class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition">
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-white">${fmtBR(k)}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${r.dayType.toUpperCase()}</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="${done >= 4 ? 'text-emerald-400' : 'text-amber-300'}">Hábitos: ${done}/5</span>
+            <span class="text-sky-300">Sono: ${(r.sleep || 7).toFixed(1)}h</span>
+            <span class="font-bold ${liq >= 0 ? 'text-emerald-400' : 'text-red-400'}">Caixa: ${hasFin ? brl(liq) : 'R$ 0,00'}</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Carreira & Vídeos
+      document.getElementById('career-checks').innerHTML = CAREER_STEPS.map(([id, cat, txt]) => {
+        const ok = !!db.careerDone[id];
+        return `<label class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 cursor-pointer block">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] text-emerald-400 font-bold">${cat}</span>
+            <input type="checkbox" ${ok ? 'checked' : ''} onchange="db.careerDone['${id}']=this.checked;save();" class="w-4 h-4 accent-emerald-500" />
+          </div>
+          <div class="text-xs ${ok ? 'line-through text-slate-500' : 'text-slate-200'} leading-relaxed">${txt}</div>
+        </label>`;
+      }).join('');
+
+      const cList = document.getElementById('custom-video-list');
+      if (cList) {
+        const arr = Array.isArray(db.customVideos) ? db.customVideos : [];
+        cList.innerHTML = arr.length
+          ? arr.map(v => `<div class="p-4 rounded-2xl bg-slate-950 border border-emerald-500/30 space-y-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer min-w-0">
+                  <input type="checkbox" ${v.done ? 'checked' : ''} onchange="toggleCustomVideo('${v.id}')" class="w-4 h-4 accent-emerald-500 shrink-0" />
+                  <span class="font-bold text-emerald-300 text-sm truncate ${v.done ? 'line-through opacity-60' : ''}">${v.title}</span>
+                </label>
+                <button onclick="deleteCustomVideo('${v.id}')" class="text-xs text-slate-500 hover:text-red-400 px-1.5" title="Excluir ideia">✕</button>
+              </div>
+              <p class="text-xs ${v.done ? 'line-through text-slate-500' : 'text-slate-300'} leading-relaxed">${v.desc}</p>
+            </div>`).join('')
+          : '<div class="text-xs text-slate-500 col-span-2">Nenhuma ideia própria anotada ainda — digite acima as ideias que você já teve para deixá-las salvas!</div>';
+      }
+
+      document.getElementById('video-list').innerHTML = VIDEOS.map(([id, title, hook]) => {
+        const ok = !!db.videosDone[id];
+        return `<label class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 cursor-pointer block">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white text-sm">${title}</span>
+            <input type="checkbox" ${ok ? 'checked' : ''} onchange="db.videosDone['${id}']=this.checked;save();" class="w-4 h-4 accent-emerald-500" />
+          </div>
+          <p class="text-xs ${ok ? 'line-through text-slate-500' : 'text-slate-400'} leading-relaxed">${hook}</p>
+        </label>`;
+      }).join('');
+
+      drawCashChart(totals.curve);
+    }
+
+    initLoad();
+  </script>
+</body>
+</html>
